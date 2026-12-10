@@ -12,4 +12,5 @@ WORKDIR /app
 COPY package.json server.js ./
 COPY --from=build /app/dist ./dist
 EXPOSE 8088
+USER node
 CMD ["node", "server.js"]
