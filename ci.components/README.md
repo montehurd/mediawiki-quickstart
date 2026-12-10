@@ -10,8 +10,10 @@ cd ~/mediawiki-quickstart
 Bring up the `ci.components` container:
 
 ```bash
-docker compose -f ci.components/docker-compose.yml up
+docker compose -f ci.components/docker-compose.yml up --build
 ```
+
+After editing files in `ci.components/vue`, stop it and rerun this command to rebuild.
 
 Create fake results (so you don't have to wait for complete runs when tweaking the UI locally):
 

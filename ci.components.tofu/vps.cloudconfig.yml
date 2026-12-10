@@ -120,7 +120,7 @@ runcmd:
     User=quickstart
     WorkingDirectory=/mnt/data/quickstart/mediawiki-quickstart/ci.components
     Environment="RESULTS_PATH=/mnt/data/selenium-results"
-    ExecStart=docker compose up
+    ExecStart=docker compose up --build
     Restart=always
     [Install]
     WantedBy=multi-user.target
