@@ -9,4 +9,4 @@
 # in its package.json, which would make this workaround unnecessary.
 
 cd extensions/WikibaseLexeme
-npm install --no-workspaces --no-save cypress-multi-reporters 2>&1
+npm install --no-workspaces --no-save --ignore-scripts cypress-multi-reporters 2>&1

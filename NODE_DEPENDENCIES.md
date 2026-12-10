@@ -97,7 +97,8 @@ This script is idempotent—running it multiple times won't duplicate the worksp
 
 **`installer/install_node_dependencies`** (Bash)
 - Calls `configure_npm_workspaces`
-- Runs `npm install --legacy-peer-deps --foreground-scripts`
+- Runs `npm install --legacy-peer-deps --foreground-scripts --ignore-scripts`, so dependencies can't run code at install time
+- Runs `cypress install` for each installed copy of Cypress, since its binary normally comes from the skipped install script
 
 ### Shared npm Cache
 

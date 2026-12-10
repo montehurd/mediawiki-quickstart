@@ -20,8 +20,9 @@ install_node_dependencies() {
   fi
 
   # npm can hang forever, so fail rather than stall the install. timeout
-  # signals its whole process group, which includes nested npm processes
-  timeout 30m npm install --legacy-peer-deps --foreground-scripts 2>&1 | verboseOrDotPerLine "Npm install"
+  # signals its whole process group, which includes nested npm processes.
+  # --ignore-scripts keeps dependencies from running code at install time
+  timeout 30m npm install --legacy-peer-deps --foreground-scripts --ignore-scripts 2>&1 | verboseOrDotPerLine "Npm install"
   local status="${PIPESTATUS[0]}"
   if [ "$status" -eq 124 ]; then
     reportStepFailure "NPM install timed out after 30 minutes. Exiting"
@@ -31,6 +32,18 @@ install_node_dependencies() {
     reportStepFailure "NPM install failed. Exiting"
     return 1
   fi
+
+  # Cypress tests need the binary that Cypress's skipped install script downloads.
+  # Components can require different Cypress versions, so cover every copy
+  local cypress
+  for cypress in node_modules/.bin/cypress {extensions,skins}/*/node_modules/.bin/cypress; do
+    [ -x "$cypress" ] || continue
+    timeout 30m "$cypress" install 2>&1 | verboseOrDotPerLine "Cypress binary install"
+    if [ "${PIPESTATUS[0]}" -ne 0 ]; then
+      reportStepFailure "Cypress binary install failed. Exiting"
+      return 1
+    fi
+  done
   return 0
 }
 
