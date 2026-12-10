@@ -723,6 +723,18 @@ Also skips opening VNC viewer when running Selenium tests
 SILENT=1 ./fresh_install
 ```
 
+## Let other machines reach the wiki
+
+By default the wiki (port 8080), noVNC (port 8086) and the Node inspector (port 9229) only accept connections from this machine
+
+To let other machines reach the wiki, for example when Quickstart runs inside another container that forwards port 8080, set `MW_DOCKER_BIND_ADDRESS` on a fresh install. It is saved to `.env`, so later commands keep it
+
+Anyone who can reach the port can log in with the default admin account
+
+```bash
+MW_DOCKER_BIND_ADDRESS=0.0.0.0 ./fresh_install
+```
+
 ## Specify branch for MediaWiki core installation
 
 ```bash
