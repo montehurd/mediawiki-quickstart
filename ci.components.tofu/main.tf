@@ -14,7 +14,7 @@ terraform {
 
 resource "openstack_compute_instance_v2" "quickstart_ci_instance" {
   name            = "ci-components"
-  image_name      = "debian-12.0-bookworm"
+  image_name      = "debian-13.0-trixie"
   flavor_name     = "g4.cores4.ram8.disk20"
   security_groups = ["default"]
   network {

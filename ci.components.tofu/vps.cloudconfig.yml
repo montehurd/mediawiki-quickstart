@@ -3,7 +3,7 @@
 apt:
   sources:
     docker.list:
-      source: deb [arch=amd64] https://download.docker.com/linux/debian bookworm stable
+      source: deb [arch=amd64] https://download.docker.com/linux/debian trixie stable
       keyid: 7EA0A9C3F273FCD8
 
 packages:
