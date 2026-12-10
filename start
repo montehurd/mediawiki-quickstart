@@ -59,7 +59,9 @@ start() {
     fi
 
     ./shellto -e VERBOSE m /var/local/installer/run_mediawiki_maintenance_update || exit 1
-    ./shellto -e VERBOSE m /var/local/installer/install_node_dependencies
+    if [[ "${SKIP_NODE_DEPENDENCIES:-0}" != "1" ]]; then
+      ./shellto -e VERBOSE m /var/local/installer/install_node_dependencies
+    fi
 
     sleep 2
     import_extra_local_settings 2>&1 | verboseOrDotPerLine "Importing extra local settings"

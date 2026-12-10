@@ -67,6 +67,9 @@ _install_php_and_node_dependencies() {
     echo "Failed to install PHP dependencies"
     exit 1
   fi
+  if [[ "${SKIP_NODE_DEPENDENCIES:-0}" == "1" ]]; then
+    return 0
+  fi
   if ! /var/local/installer/install_node_dependencies; then
     echo "Failed to install Node dependencies"
     exit 1

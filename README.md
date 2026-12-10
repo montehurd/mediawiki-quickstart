@@ -765,6 +765,16 @@ Can speed up installation when you don't need the page content
 SKIP_PAGE_IMPORT=1 ./fresh_install
 ```
 
+## Skip installing Node dependencies
+
+Speeds up installation when you only need to view pages, for example to take screenshots. MediaWiki core serves its JavaScript and CSS without them
+
+Selenium, Cypress, Jest and QUnit tests need them, so they won't work on a wiki installed this way. Set it for later `./install` commands too, or they install the Node dependencies for core and every installed component
+
+```bash
+SKIP_NODE_DEPENDENCIES=1 ./fresh_install
+```
+
 ## Gerrit patches
 
 ### Specify Gerrit patch for MediaWiki core installation
