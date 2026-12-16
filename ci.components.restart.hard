@@ -2,7 +2,7 @@
 
 set -x
 
-ssh ci-components.mediawiki-quickstart.eqiad1.wikimedia.cloud << EOF
+ssh ci-components-2.mediawiki-quickstart.eqiad1.wikimedia.cloud << EOF
 sudo su
 echo "Rebooting..."
 reboot

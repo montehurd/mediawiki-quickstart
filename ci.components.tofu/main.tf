@@ -13,7 +13,7 @@ terraform {
 }
 
 resource "openstack_compute_instance_v2" "quickstart_ci_instance" {
-  name            = "ci-components"
+  name            = "ci-components-2"
   image_name      = "debian-13.0-trixie"
   flavor_name     = "g4.cores4.ram8.disk20"
   security_groups = ["default"]
@@ -31,7 +31,7 @@ resource "openstack_compute_instance_v2" "quickstart_ci_instance" {
 
 # Create volume
 resource "openstack_blockstorage_volume_v3" "quickstart_storage" {
-  name        = "ci-storage"
+  name        = "ci-storage-2"
   description = "Additional storage for CI components instance"
   size        = 80  # GB
 }
