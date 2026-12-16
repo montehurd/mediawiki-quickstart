@@ -5,4 +5,10 @@ services:
       - 8088:8088
     volumes:
       - ${RESULTS_PATH:-./results}:/results:ro
+    # It only reads results and serves files, so it needs no write access or privileges
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     restart: unless-stopped
