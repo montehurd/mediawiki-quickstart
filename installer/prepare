@@ -76,29 +76,6 @@ _install_php_and_node_dependencies() {
   fi
 }
 
-_components_with_compose() {
-  for dir in "$@"; do
-    if [[ -f "/var/local/$dir/docker-compose.yml" ]]; then
-      echo "$dir"
-    fi
-  done
-}
-
-_update_component_docker_compose_includes() {
-  local components_file="/var/local/common/docker-compose.components.yml"
-  local components
-  components=$(_components_with_compose "$@")
-  if [[ -z "$components" ]]; then
-    return 0
-  fi
-  local contents
-  for component in $components; do
-    contents=$(cat "$components_file")
-    _yq '.include[0].path = (.include[0].path // []) + ["../'$component'/docker-compose.yml"] | .include[0].path |= unique' "$contents" >"$components_file"
-  done
-  return 0
-}
-
 _link_components() {
   for component_path in "$@"; do
     echo "" >>Components.php
@@ -174,8 +151,6 @@ prepare() {
   _link_components "$@" 2>&1 | verboseOrDotPerLine "Linking component(s) LocalSettings.php to Mediawiki Core LocalSettings.php"
 
   _install_php_and_node_dependencies
-
-  _update_component_docker_compose_includes "$@" 2>&1 | verboseOrDotPerLine "Linking any component(s) docker-compose.yml to Quickstart's docker-compose.yml"
 }
 
 if [[ "$0" == "${BASH_SOURCE[0]}" ]]; then

@@ -38,6 +38,18 @@ run_service_setup_for_components() {
   return
 }
 
+add_component_compose_includes() {
+  # A throwaway container whose only writable mount is the includes file, so no
+  # container running MediaWiki or component code can change what docker compose reads
+  docker run --rm \
+    -u "$HOST_UID:$HOST_GID" \
+    -v "$SCRIPT_PATH/common/docker-compose.components.yml:/docker-compose.components.yml" \
+    -v "$SCRIPT_PATH/installer:/installer:ro" \
+    -v "$SCRIPT_PATH/extensions:/extensions:ro" \
+    -v "$SCRIPT_PATH/skins:/skins:ro" \
+    bash:5.1.16-alpine3.21 /usr/local/bin/bash /installer/add_component_compose_includes "$@"
+}
+
 install() {
   if ! is_service_running "mediawiki"; then
     echo "MediaWiki container is not running"
@@ -65,6 +77,12 @@ install() {
 
   if [ "$install_status" -ne 0 ]; then
     return "$install_status"
+  fi
+
+  add_component_compose_includes $components 2>&1 | verboseOrDotPerLine "Linking any component(s) docker-compose.yml to Quickstart's docker-compose.yml"
+  if [ "${PIPESTATUS[0]}" -ne 0 ]; then
+    reportStepFailure "Linking component docker-compose.yml files failed. Exiting"
+    exit 1
   fi
 
   # In case components with thier own docker-compose.yml were installed, bring their services up

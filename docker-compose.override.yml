@@ -18,12 +18,14 @@ services:
     image: ghcr.io/montehurd/mediawiki-docker-images/mediawiki:latest
     pull_policy: daily
     volumes:
-      - ./skins:/var/local/skins
-      - ./extensions:/var/local/extensions
-      - ./installer:/var/local/installer
-      - ./common:/var/local/common
-      - ./import-on-fresh-install/pages:/tmp/page-xml
-      - ./import_page_xml.sh:/import_page_xml.sh
+      # Quickstart's own files are read-only in every container, so code running
+      # in a container can't change scripts or compose files the host uses
+      - ./skins:/var/local/skins:ro
+      - ./extensions:/var/local/extensions:ro
+      - ./installer:/var/local/installer:ro
+      - ./common:/var/local/common:ro
+      - ./import-on-fresh-install/pages:/tmp/page-xml:ro
+      - ./import_page_xml.sh:/import_page_xml.sh:ro
       - composer_cache:/var/local/composer
       - npm_cache:/var/local/npm
     environment:
@@ -41,10 +43,10 @@ services:
     env_file: !override
       - .env
     volumes:
-      - ./skins:/var/local/skins
-      - ./extensions:/var/local/extensions
-      - ./installer:/var/local/installer
-      - ./common:/var/local/common
+      - ./skins:/var/local/skins:ro
+      - ./extensions:/var/local/extensions:ro
+      - ./installer:/var/local/installer:ro
+      - ./common:/var/local/common:ro
       - composer_cache:/var/local/composer
       - npm_cache:/var/local/npm
     # Loopback by default, so other machines on the network can't reach the
@@ -62,8 +64,8 @@ services:
     volumes:
       # Components.php requires each component's LocalSettings.php from these
       # paths, so runJobs.php cannot load the settings without them
-      - ./skins:/var/local/skins
-      - ./extensions:/var/local/extensions
+      - ./skins:/var/local/skins:ro
+      - ./extensions:/var/local/extensions:ro
       - composer_cache:/var/local/composer
       - npm_cache:/var/local/npm
 
@@ -81,8 +83,8 @@ services:
     network_mode: "service:mediawiki-web"
     volumes:
       - ./mediawiki:/var/www/html/w:cached
-      - ./selenium/wdio-arg-injector.js:/var/local/wdio-arg-injector.js
-      - ./tests/selenium_tests.js:/var/local/selenium_tests.js
+      - ./selenium/wdio-arg-injector.js:/var/local/wdio-arg-injector.js:ro
+      - ./tests/selenium_tests.js:/var/local/selenium_tests.js:ro
       - chromium_cache:/var/local/chromium
       - npm_cache:/var/local/npm
     depends_on:

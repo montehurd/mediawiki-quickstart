@@ -12,7 +12,7 @@ prepare() {
   fi
 
   if ! docker run --rm \
-    -v "$SCRIPT_PATH/common:/common" \
+    -v "$SCRIPT_PATH/common:/common:ro" \
     -v "$MEDIAWIKI_PATH:/mediawiki" \
     -w /mediawiki \
     -e GIT_CLONE_BASE_URL="$GIT_CLONE_BASE_URL" \

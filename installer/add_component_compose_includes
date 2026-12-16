@@ -1,0 +1,34 @@
+#!/bin/bash
+
+set -eu
+
+# Lists each given component's docker-compose.yml in the file docker compose
+# includes. 'install' runs this in a throwaway container whose only writable
+# mount is that file, so no container running MediaWiki or component code can
+# change what docker compose reads
+
+INCLUDES_FILE="/docker-compose.components.yml"
+# The names come from the mediawiki container, so only accept a manifest folder's own name
+NAME_PATTERN='^(extensions|skins)/[A-Za-z0-9][A-Za-z0-9_.-]*$'
+
+add_component_compose_includes() {
+  local newline=$'\n'
+  local paths component path
+  paths=$(sed -n 's|^ *- \(\.\./.*/docker-compose\.yml\)$|\1|p' "$INCLUDES_FILE")
+  for component in "$@"; do
+    [[ "$component" =~ $NAME_PATTERN ]] || continue
+    [ -f "/$component/docker-compose.yml" ] || continue
+    path="../$component/docker-compose.yml"
+    grep -qxF -- "$path" <<<"$paths" || paths+="${paths:+$newline}$path"
+  done
+  [ -n "$paths" ] || return 0
+  {
+    echo "include:"
+    echo "  - path:"
+    sed 's/^/      - /' <<<"$paths"
+  } >"$INCLUDES_FILE"
+}
+
+if [[ "$0" == "${BASH_SOURCE[0]}" ]]; then
+  add_component_compose_includes "$@"
+fi

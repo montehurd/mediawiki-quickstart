@@ -36,9 +36,10 @@ _run_bash_from_manifest() {
   echo -e "Looking for '${setup_script}'"
   if [ -f "${setup_script}" ]; then
     echo "Running setup script '${setup_script}'"
-    chmod +x "${setup_script}"
     cd ~
-    "${setup_script}"
+    # Run through bash: the manifests are mounted read-only, so a script
+    # without the executable bit can't be given one here
+    bash "${setup_script}"
   else
     echo "No '${setup_script}' found, skipping..."
   fi
