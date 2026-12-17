@@ -6,8 +6,9 @@ services:
     # image: local-orchestrator:latest
     # and set pull_policy to missing, since a local build can't be pulled
     pull_policy: daily
+    # Loopback only, here and below: only this machine needs to reach these services
     ports:
-      - 6254:6254
+      - 127.0.0.1:6254:6254
     environment:
       WIKI_API_URL: "http://mediawiki-web:8080/w/api.php"
       WIKIDATA_API_URL: "https://www.wikidata.org"
@@ -54,7 +55,7 @@ services:
     # and set pull_policy to missing, since a local build can't be pulled
     pull_policy: daily
     ports:
-      - 6928:6927
+      - 127.0.0.1:6928:6927
     environment:
       ORCHESTRATOR_CALLBACK_API_URI: "http://mediawiki-function-orchestrator-1:6254/1/v1/callback/"
   function-evaluator-javascript:
@@ -65,6 +66,6 @@ services:
     # and set pull_policy to missing, since a local build can't be pulled
     pull_policy: daily
     ports:
-      - 6929:6927
+      - 127.0.0.1:6929:6927
     environment:
       ORCHESTRATOR_CALLBACK_API_URI: "http://mediawiki-function-orchestrator-1:6254/1/v1/callback/"

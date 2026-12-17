@@ -17,9 +17,10 @@ services:
     environment:
       - discovery.type=single-node
       - bootstrap.system_call_filter=false
+    # Loopback only: Elasticsearch here has no authentication
     ports:
-      - 9200:9200
-      - 9300:9300
+      - 127.0.0.1:9200:9200
+      - 127.0.0.1:9300:9300
     networks:
       default:
         aliases:
