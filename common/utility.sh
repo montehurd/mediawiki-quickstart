@@ -232,6 +232,16 @@ print_force_mode_notification_if_necessary() {
   trap - SIGINT
 }
 
+# Prints how many days old a package version must be before it is installed
+min_package_age_days() {
+  local days="${MIN_PACKAGE_AGE_DAYS:-3}"
+  if ! [[ "$days" =~ ^[0-9]+([.][0-9]+)?$ ]]; then
+    echo "MIN_PACKAGE_AGE_DAYS must be a number of days, such as 3, or 0 to turn it off" >&2
+    return 1
+  fi
+  echo "$days"
+}
+
 # Usage: print_duration_since_start start_time [format]
 print_duration_since_start() {
   local start

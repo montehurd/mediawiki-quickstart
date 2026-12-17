@@ -4,23 +4,16 @@ source "/var/local/common/utility.sh"
 
 set -eu
 
-install_php_dependencies() {
-  # The formatter is the last command in this pipeline and always exits 0, so
-  # the pipeline's own status cannot detect a failure. Read the real exit code
-  # from PIPESTATUS immediately after the pipeline
-  cp composer.local.json-sample composer.local.json 2>&1 | verboseOrDotPerLine "Hoisting all skin/extension PHP dependency satisfaction to MW core, if needed"
-  if [ "${PIPESTATUS[0]}" -ne 0 ]; then
-    reportStepFailure "Failed to copy composer.local.json-sample. Exiting"
-    return 1
-  fi
+# Prints the packages Composer refused in the output file $1 because the
+# version required of them is newer than the minimum age
+_composer_packages_blocked_by_age() {
+  sed -n 's/.* found \([^[ ]*\)\[.*still in the cooldown period.*/\1/p' "$1" | sort -u
+}
 
-  # Skip package versions published in the last few days, so a bad release has
-  # time to be pulled from Packagist first
-  local min_age="${MIN_PACKAGE_AGE_DAYS:-3}"
-  if ! [[ "$min_age" =~ ^[0-9]+([.][0-9]+)?$ ]]; then
-    reportStepFailure "MIN_PACKAGE_AGE_DAYS must be a number of days, such as 3, or 0 to turn it off. Exiting"
-    return 1
-  fi
+# Runs 'composer update', skipping package versions published in the last $1
+# days so a bad release has time to be pulled from Packagist first
+_composer_update() {
+  local min_age="$1"
   local min_age_seconds
   min_age_seconds=$(awk -v days="$min_age" 'BEGIN { printf "%d", days * 86400 }')
   local name_pattern='^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$'
@@ -37,7 +30,7 @@ install_php_dependencies() {
     # When a required version is newer than the minimum age and no older one
     # will do, as with an exact pin, Composer fails and names the packages.
     # Exempt those packages and try again
-    blocked=$(sed -n 's/.* found \([^[ ]*\)\[.*still in the cooldown period.*/\1/p' "$output" | sort -u)
+    blocked=$(_composer_packages_blocked_by_age "$output")
     exempted=""
     while IFS= read -r name; do
       [[ "$name" =~ $name_pattern ]] || continue
@@ -59,6 +52,23 @@ install_php_dependencies() {
     reportStepFailure "Composer update failed. Exiting"
     return 1
   fi
+  return 0
+}
+
+install_php_dependencies() {
+  local min_age
+  min_age=$(min_package_age_days) || return 1
+
+  # The formatter is the last command in this pipeline and always exits 0, so
+  # the pipeline's own status cannot detect a failure. Read the real exit code
+  # from PIPESTATUS immediately after the pipeline
+  cp composer.local.json-sample composer.local.json 2>&1 | verboseOrDotPerLine "Hoisting all skin/extension PHP dependency satisfaction to MW core, if needed"
+  if [ "${PIPESTATUS[0]}" -ne 0 ]; then
+    reportStepFailure "Failed to copy composer.local.json-sample. Exiting"
+    return 1
+  fi
+
+  _composer_update "$min_age" || return 1
 
   composer install 2>&1 | verboseOrDotPerLine "Composer install"
   if [ "${PIPESTATUS[0]}" -ne 0 ]; then
