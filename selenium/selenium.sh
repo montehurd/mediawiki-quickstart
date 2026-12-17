@@ -9,7 +9,10 @@ ensure_selenium_ready() {
 
   if ! is_service_running "selenium"; then
     docker compose up -d selenium 2>&1 | verboseOrDotPerLine "Starting Selenium container"
-    ./shellto -u root s chown -R $(id -u):$(id -g) /var/local # Ensure Chrome binary can be created
+    # The Chrome binary is installed into /var/local, and the caches are
+    # volumes. Not recursive over /var/local: the scripts mounted there are read-only
+    ./shellto -u root s chown "$(id -u):$(id -g)" /var/local
+    ./shellto -u root s chown -R "$(id -u):$(id -g)" /var/local/chromium /var/local/npm
   fi
 
   if ! is_service_running "novnc"; then
