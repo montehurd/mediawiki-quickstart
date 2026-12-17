@@ -273,7 +273,7 @@ _yq() {
     input=$(mktemp) || return 1
     echo "$2" >"$input"
     # Capture through '||' so a failure under set -e still reaches the cleanup
-    docker run -q --rm -u "$(id -u):$(id -g)" -v "$input:/input.yml:ro" mikefarah/yq:4.54.3 eval "$1" /input.yml || status=$?
+    docker run -q --rm -u "$(id -u):$(id -g)" -v "$input:/input.yml:ro" mikefarah/yq:4.54.3@sha256:7834187596ad56fd5a81436114e0b0b9dd54c91bb43946d1f7145b2be5f9c3d2 eval "$1" /input.yml || status=$?
     rm -f "$input"
     return $status
   fi
