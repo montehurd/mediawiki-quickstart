@@ -363,7 +363,7 @@ Note: When running MediaWiki core Selenium tests, `--spec` paths are relative to
 
 ### MediaWiki components
 
-Note: When passing a component path, as in the Extensions and Skins examples below, `--spec` paths are relative to that component's directory
+Note: When passing a component path, as in the Extensions examples below, `--spec` paths are relative to that component's directory
 
 #### Extensions
 
@@ -395,35 +395,7 @@ Note: When passing a component path, as in the Extensions and Skins examples bel
 ./run_selenium_tests --spec "extensions/*/tests/selenium/*specs/**/*.js"
 ```
 
-#### Skins
-
-- Run all tests in a specific skin
-
-```bash
-./install skins/MinervaNeue
-./run_selenium_tests skins/MinervaNeue
-```
-
-- Run a test in a specific skin
-
-```bash
-./install skins/MinervaNeue
-./run_selenium_tests skins/MinervaNeue --spec "tests/selenium/specs/references.js" --mochaOpts.grep "Opening a reference"
-```
-
-- Run all tests in specific skin file
-
-```bash
-./install skins/MinervaNeue
-./run_selenium_tests skins/MinervaNeue --spec "tests/selenium/specs/references.js"
-```
-
-- Run all tests in all skins
-
-```bash
-./install_all skins
-./run_selenium_tests --spec "skins/*/tests/selenium/*specs/**/*.js"
-```
+The same commands work for a skin that has Selenium tests: pass its `skins/` path instead
 
 ### Advanced GLOB patterns
 
