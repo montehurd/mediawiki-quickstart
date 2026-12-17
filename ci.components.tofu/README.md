@@ -33,3 +33,14 @@ tofu destroy   # Tear down and delete the instance and storage outlined in our `
 tofu plan      # View changes which "tofu apply" would make ( if you made tweaks to `main.tf` )
 tofu apply     # Make changes. If we've run `tofu destroy`, or destroyed our instance and volume in the Horizon web UI, this would bring it all back up from scratch!
 ```
+
+The versions and checksums of the Tofu plugins are locked in `.terraform.lock.hcl`. `./run` mounts it read-only, and Tofu refuses a plugin download that doesn't match it
+
+To update a plugin, change its version in `main.tf` if needed, then delete the lock file and regenerate it outside `./run`. This needs no credentials:
+```bash
+cd ci.components.tofu
+rm .terraform.lock.hcl
+docker run --rm --platform linux/amd64 --entrypoint tofu -u "$(id -u):$(id -g)" -v "$(pwd):/w" -w /w ghcr.io/montehurd/mediawiki-docker-images/tofu:latest providers lock -platform=linux_amd64
+```
+
+Then review the change to `.terraform.lock.hcl` and commit it
