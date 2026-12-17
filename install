@@ -63,6 +63,15 @@ install() {
     return 0
   fi
 
+  # The list comes from the mediawiki container and is used below as paths on
+  # the host, so only accept the names of Quickstart's own component folders
+  local component_pattern='(extensions|skins)/[A-Za-z0-9][A-Za-z0-9_.-]*/?'
+  local components_pattern="^$component_pattern( $component_pattern)*\$"
+  if ! [[ "$components" =~ $components_pattern ]]; then
+    echo "Unexpected component list: '$components'. Expected names like 'extensions/Echo' or 'skins/Vector'"
+    exit 1
+  fi
+
   # Installation steps that need to happen before component docker-compose.yml services are brought up
   # 'set -e' is in effect here, so a bare call would abort the script before its
   # status could be read. Capturing through '||' keeps the checks below reachable
