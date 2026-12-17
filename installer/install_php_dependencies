@@ -14,8 +14,48 @@ install_php_dependencies() {
     return 1
   fi
 
-  composer update 2>&1 | verboseOrDotPerLine "Composer update"
-  if [ "${PIPESTATUS[0]}" -ne 0 ]; then
+  # Skip package versions published in the last few days, so a bad release has
+  # time to be pulled from Packagist first
+  local min_age="${MIN_PACKAGE_AGE_DAYS:-3}"
+  if ! [[ "$min_age" =~ ^[0-9]+([.][0-9]+)?$ ]]; then
+    reportStepFailure "MIN_PACKAGE_AGE_DAYS must be a number of days, such as 3, or 0 to turn it off. Exiting"
+    return 1
+  fi
+  local min_age_seconds
+  min_age_seconds=$(awk -v days="$min_age" 'BEGIN { printf "%d", days * 86400 }')
+  local name_pattern='^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$'
+  local title="Composer update"
+  local output status attempt name
+  local blocked=""
+  local exempted=""
+  output=$(mktemp)
+
+  for attempt in {1..10}; do
+    COMPOSER_POLICY_COOLDOWN_PERIOD="$min_age_seconds" composer update 2>&1 | tee "$output" | verboseOrDotPerLine "$title"
+    status="${PIPESTATUS[0]}"
+    [ "$status" -ne 0 ] || break
+    # When a required version is newer than the minimum age and no older one
+    # will do, as with an exact pin, Composer fails and names the packages.
+    # Exempt those packages and try again
+    blocked=$(sed -n 's/.* found \([^[ ]*\)\[.*still in the cooldown period.*/\1/p' "$output" | sort -u)
+    exempted=""
+    while IFS= read -r name; do
+      [[ "$name" =~ $name_pattern ]] || continue
+      composer config --global --json --merge policy.cooldown.ignore "[\"$name\"]" >/dev/null 2>&1 || continue
+      exempted+="${exempted:+, }$name"
+    done <<<"$blocked"
+    [ -n "$exempted" ] || break
+    title="Composer update, allowing a newer $exempted"
+  done
+  rm -f "$output"
+  # The exemptions are only for this run
+  composer config --global --unset policy.cooldown.ignore >/dev/null 2>&1 || true
+
+  if [ "$status" -ne 0 ] && [ -n "$exempted" ]; then
+    reportStepFailure "Composer update failed: too many required packages are newer than $min_age days. MIN_PACKAGE_AGE_DAYS=0 installs them anyway. Exiting"
+    return 1
+  fi
+  if [ "$status" -ne 0 ]; then
     reportStepFailure "Composer update failed. Exiting"
     return 1
   fi

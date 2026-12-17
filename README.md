@@ -775,9 +775,9 @@ Selenium, Cypress, Jest and QUnit tests need them, so they won't work on a wiki 
 SKIP_NODE_DEPENDENCIES=1 ./fresh_install
 ```
 
-## Minimum age of npm packages
+## Minimum age of npm and Composer packages
 
-Quickstart only installs npm package versions published at least 3 days ago, so a bad release has time to be pulled from npm first. A package is let through when a component requires a newer version of it. See [Node Dependency Handling](NODE_DEPENDENCIES.md#minimum-package-age)
+Quickstart only installs npm and Composer package versions published at least 3 days ago, so a bad release has time to be pulled first. A package is let through when core or a component requires a newer version of it. See [Node Dependency Handling](NODE_DEPENDENCIES.md#minimum-package-age) for the npm details; the Composer install works the same way
 
 Set `MIN_PACKAGE_AGE_DAYS` to change the number of days, or to `0` to turn this off. It applies to the command it is set on
 

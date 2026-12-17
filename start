@@ -24,7 +24,7 @@ start() {
     ./shellto -u root m sh -c 'chmod 777 /var/local/npm'
     # Only the cache volumes: everything else under /var/local is mounted read-only
     ./shellto -u root w chown -R "$(id -u):$(id -g)" /var/local/composer /var/local/npm
-    ./shellto -e VERBOSE m /var/local/installer/install_php_dependencies
+    ./shellto -e VERBOSE -e MIN_PACKAGE_AGE_DAYS m /var/local/installer/install_php_dependencies
     ./shellto \
       -e MW_DBTYPE \
       -e MW_DBPATH \
