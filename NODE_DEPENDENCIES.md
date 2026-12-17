@@ -103,7 +103,7 @@ This script is idempotent—running it multiple times won't duplicate the worksp
 
 ### Minimum Package Age
 
-The install only uses package versions published at least 3 days ago, so a bad release has time to be pulled from npm first. Where a version range allows it, npm picks the newest version that is old enough
+The install only uses package versions published at least 7 days ago, so a bad release has time to be pulled from npm first. Where a version range allows it, npm picks the newest version that is old enough
 
 Sometimes a newer version is required and no older one will do, for example when a component pins a version released yesterday. npm then fails and names the package, and the installer retries with that one package exempt. Each retry shows up as its own step:
 
