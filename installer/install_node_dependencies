@@ -19,13 +19,43 @@ install_node_dependencies() {
     return 1
   fi
 
-  # npm can hang forever, so fail rather than stall the install. timeout
-  # signals its whole process group, which includes nested npm processes.
-  # --ignore-scripts keeps dependencies from running code at install time
-  timeout 30m npm install --legacy-peer-deps --foreground-scripts --ignore-scripts 2>&1 | verboseOrDotPerLine "Npm install"
-  local status="${PIPESTATUS[0]}"
+  # Skip package versions published in the last few days, so a bad release has
+  # time to be pulled from npm first
+  local min_age="${MIN_PACKAGE_AGE_DAYS:-3}"
+  if ! [[ "$min_age" =~ ^[0-9]+([.][0-9]+)?$ ]]; then
+    reportStepFailure "MIN_PACKAGE_AGE_DAYS must be a number of days, such as 3, or 0 to turn it off. Exiting"
+    return 1
+  fi
+  local npm_options=(--legacy-peer-deps --foreground-scripts --ignore-scripts "--min-release-age=$min_age")
+  local name_pattern='^(@[A-Za-z0-9._~-]+/)?[A-Za-z0-9._~-]+$'
+  local title="Npm install"
+  local output status attempt
+  local blocked=""
+  output=$(mktemp)
+
+  for attempt in {1..10}; do
+    # npm can hang forever, so fail rather than stall the install. timeout
+    # signals its whole process group, which includes nested npm processes.
+    # --ignore-scripts keeps dependencies from running code at install time
+    timeout 30m npm install "${npm_options[@]}" 2>&1 | tee "$output" | verboseOrDotPerLine "$title"
+    status="${PIPESTATUS[0]}"
+    [ "$status" -ne 0 ] || break
+    # When a required version is newer than the minimum age and no older one
+    # will do, as with an exact pin, npm fails and names the package. Exempt
+    # that one package and try again
+    blocked=$(sed -n 's/^npm error notarget No matching version found for \(.*\)@[^@]* with a date before .*/\1/p' "$output" | head -n 1)
+    [[ "$blocked" =~ $name_pattern ]] || break
+    npm_options+=("--min-release-age-exclude=$blocked")
+    title="Npm install, allowing a newer $blocked"
+  done
+  rm -f "$output"
+
   if [ "$status" -eq 124 ]; then
     reportStepFailure "NPM install timed out after 30 minutes. Exiting"
+    return 1
+  fi
+  if [ "$status" -ne 0 ] && [ -n "$blocked" ]; then
+    reportStepFailure "NPM install failed: too many required packages are newer than $min_age days. MIN_PACKAGE_AGE_DAYS=0 installs them anyway. Exiting"
     return 1
   fi
   if [ "$status" -ne 0 ]; then

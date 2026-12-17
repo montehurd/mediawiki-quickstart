@@ -98,7 +98,26 @@ This script is idempotent—running it multiple times won't duplicate the worksp
 **`installer/install_node_dependencies`** (Bash)
 - Calls `configure_npm_workspaces`
 - Runs `npm install --legacy-peer-deps --foreground-scripts --ignore-scripts`, so dependencies can't run code at install time
+- Passes `--min-release-age`, see [Minimum Package Age](#minimum-package-age)
 - Runs `cypress install` for each installed copy of Cypress, since its binary normally comes from the skipped install script
+
+### Minimum Package Age
+
+The install only uses package versions published at least 3 days ago, so a bad release has time to be pulled from npm first. Where a version range allows it, npm picks the newest version that is old enough
+
+Sometimes a newer version is required and no older one will do, for example when a component pins a version released yesterday. npm then fails and names the package, and the installer retries with that one package exempt. Each retry shows up as its own step:
+
+```
+Npm install, allowing a newer @wikimedia/codex-design-tokens
+```
+
+Versions in MediaWiki core's `package-lock.json` are used as they are
+
+Set `MIN_PACKAGE_AGE_DAYS` to change the number of days, or to `0` to turn this off:
+
+```bash
+MIN_PACKAGE_AGE_DAYS=0 ./install extensions/Echo
+```
 
 ### Shared npm Cache
 

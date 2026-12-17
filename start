@@ -61,7 +61,7 @@ start() {
 
     ./shellto -e VERBOSE m /var/local/installer/run_mediawiki_maintenance_update || exit 1
     if [[ "${SKIP_NODE_DEPENDENCIES:-0}" != "1" ]]; then
-      ./shellto -e VERBOSE m /var/local/installer/install_node_dependencies
+      ./shellto -e VERBOSE -e MIN_PACKAGE_AGE_DAYS m /var/local/installer/install_node_dependencies
     fi
 
     sleep 2
