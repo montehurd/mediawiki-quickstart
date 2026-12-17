@@ -17,4 +17,5 @@ docker run -it --rm \
   -v "$(pwd)/main.tf:/workspace/main.tf" \
   -v "$(pwd)/vps.cloudconfig.yml:/workspace/vps.cloudconfig.yml" \
   -v "$(pwd)/generate_imports_file:/workspace/generate_imports_file" \
+  -v "$(pwd)/.terraform.lock.hcl:/workspace/.terraform.lock.hcl:ro" \
   ghcr.io/montehurd/mediawiki-docker-images/tofu:latest
