@@ -18,6 +18,9 @@ services:
     image: ghcr.io/montehurd/mediawiki-docker-images/mediawiki:latest
     pull_policy: daily
     volumes:
+      # Core's docker-compose.yml mounts its own folder here as './'. Compose
+      # reads a copy of that file kept in ./common, so name the folder instead
+      - ./mediawiki:/var/www/html/w:cached
       # Quickstart's own files are read-only in every container, so code running
       # in a container can't change scripts or compose files the host uses
       - ./skins:/var/local/skins:ro
@@ -43,6 +46,7 @@ services:
     env_file: !override
       - .env
     volumes:
+      - ./mediawiki:/var/www/html/w:cached
       - ./skins:/var/local/skins:ro
       - ./extensions:/var/local/extensions:ro
       - ./installer:/var/local/installer:ro
@@ -62,6 +66,7 @@ services:
     env_file: !override
       - .env
     volumes:
+      - ./mediawiki:/var/www/html/w:cached
       # Components.php requires each component's LocalSettings.php from these
       # paths, so runJobs.php cannot load the settings without them
       - ./skins:/var/local/skins:ro

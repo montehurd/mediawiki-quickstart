@@ -1,5 +1,10 @@
 name: mediawiki
 include:
+  # Core's docker-compose.yml is read from a copy 'prepare' takes when it clones
+  # core. Containers can write to ./mediawiki but not to ./common, so nothing
+  # running in one can change which services docker compose starts.
+  # The copy's relative paths resolve against ./common, which is why
+  # docker-compose.override.yml mounts ./mediawiki itself
   - path:
-    - ./mediawiki/docker-compose.yml
+    - ./common/docker-compose.mediawiki.yml
     - ./common/docker-compose.components.yml

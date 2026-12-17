@@ -11,8 +11,15 @@ prepare() {
     local clone_depth=""
   fi
 
+  # Docker compose reads this copy of core's docker-compose.yml. It is taken as
+  # part of the clone, before any container runs code from the tree. It is
+  # created here first so docker mounts it as a file, and written in place
+  # ('cat >', not 'cp') because a mounted file can't be replaced
+  touch "$SCRIPT_PATH/common/docker-compose.mediawiki.yml"
+
   if ! docker run --rm \
     -v "$SCRIPT_PATH/common:/common:ro" \
+    -v "$SCRIPT_PATH/common/docker-compose.mediawiki.yml:/docker-compose.mediawiki.yml" \
     -v "$MEDIAWIKI_PATH:/mediawiki" \
     -w /mediawiki \
     -e GIT_CLONE_BASE_URL="$GIT_CLONE_BASE_URL" \
@@ -26,7 +33,8 @@ prepare() {
       adduser -D -u $HOST_UID tempuser 2>/dev/null
       su tempuser -s /usr/local/bin/bash -c "
         source /common/utility.sh
-        clone_git_repo \"$GIT_CLONE_BASE_URL/core.git\" . false \"$BRANCH\"
+        clone_git_repo \"$GIT_CLONE_BASE_URL/core.git\" . false \"$BRANCH\" &&
+          cat docker-compose.yml >/docker-compose.mediawiki.yml
       "
     '; then
     echo "Failed to clone MediaWiki. Exiting."
