@@ -44,12 +44,43 @@ const isCypressRun = isCypress && process.argv.includes('run');
 // cypress-parallel's concurrent runs (CYPRESS_THREAD) stay headless: headed windows
 // on one display steal focus from each other, so ':focus'-gated widgets never open
 const isParallelThread = Boolean(process.env.CYPRESS_THREAD);
+
+// Reporter names built into Cypress. A package of the same name, such as
+// 'progress' in core's node_modules, must not replace one
+const cypressOwnReporters = [
+  'teamcity', 'junit', 'base', 'dot', 'doc', 'tap', 'json', 'html', 'list', 'min',
+  'spec', 'nyan', 'xunit', 'markdown', 'progress', 'landing', 'json-stream', 'jsonstream'
+];
+
+// Cypress only looks for a reporter package in the project's own node_modules,
+// but npm workspaces hoist it to MediaWiki core's. Pass the path Node resolves
+function useHoistedReporter(argv) {
+  const fs = require('fs');
+  const path = require('path');
+  const index = argv.findIndex(arg => arg === '--reporter' || arg === '-r');
+  const name = index === -1 ? undefined : argv[index + 1];
+  if (!name || path.isAbsolute(name) || cypressOwnReporters.includes(name.toLowerCase())) {
+    return;
+  }
+  const cwd = process.cwd();
+  if (fs.existsSync(path.resolve(cwd, name)) || fs.existsSync(path.resolve(cwd, 'node_modules', name))) {
+    return;
+  }
+  try {
+    argv[index + 1] = require.resolve(name, { paths: [cwd] });
+    console.error(`Injecting Cypress reporter path: ${argv[index + 1]}`);
+  } catch (e) {
+    // Not installed anywhere, so leave the name for Cypress to report
+  }
+}
+
 if (isCypress) {
   delete process.env.CYPRESS_CACHE_FOLDER;
   if (isCypressRun && process.env.DISPLAY && !isParallelThread && !process.argv.includes('--headed')) {
     console.error('Injecting Cypress arg: --headed (DISPLAY is set)');
     process.argv.push('--headed');
   }
+  useHoistedReporter(process.argv);
 }
 
 if (!process.env.WDIO_INJECTION_ARGS) {
@@ -105,6 +136,10 @@ if (specIndex !== -1) {
       extraArgs[specIndex + 1] = process.cwd() + '/' + specPath;
     }
   }
+}
+
+if (isCypress) {
+  useHoistedReporter(extraArgs);
 }
 
 const runner = isWdio ? 'wdio' : 'Cypress';
