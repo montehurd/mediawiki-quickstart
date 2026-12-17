@@ -47,7 +47,7 @@ add_component_compose_includes() {
     -v "$SCRIPT_PATH/installer:/installer:ro" \
     -v "$SCRIPT_PATH/extensions:/extensions:ro" \
     -v "$SCRIPT_PATH/skins:/skins:ro" \
-    bash:5.1.16-alpine3.25 /usr/local/bin/bash /installer/add_component_compose_includes "$@"
+    bash:5.3.20-alpine3.25 /usr/local/bin/bash /installer/add_component_compose_includes "$@"
 }
 
 install() {
