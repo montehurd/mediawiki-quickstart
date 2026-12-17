@@ -10,15 +10,21 @@ _npm_package_blocked_by_age() {
   sed -n 's/^npm error notarget No matching version found for \(.*\)@[^@]* with a date before .*/\1/p' "$1" | head -n 1
 }
 
+# Succeeds when the npm output file $1 reports peer dependencies that conflict
+_npm_peer_conflict() {
+  grep -q '^npm error code ERESOLVE' "$1"
+}
+
 # Runs 'npm install', skipping package versions published in the last $1 days
 # so a bad release has time to be pulled from npm first
 _npm_install() {
   local min_age="$1"
-  local npm_options=(--legacy-peer-deps --foreground-scripts --ignore-scripts "--min-release-age=$min_age")
+  local npm_options=(--foreground-scripts --ignore-scripts "--min-release-age=$min_age")
   local name_pattern='^(@[A-Za-z0-9._~-]+/)?[A-Za-z0-9._~-]+$'
   local title="Npm install"
   local output status attempt
   local blocked=""
+  local peers_skipped=""
   output=$(mktemp)
 
   for attempt in {1..10}; do
@@ -28,6 +34,15 @@ _npm_install() {
     timeout 30m npm install "${npm_options[@]}" 2>&1 | tee "$output" | verboseOrDotPerLine "$title"
     status="${PIPESTATUS[0]}"
     [ "$status" -ne 0 ] || break
+    # Some tests need peer dependencies, so they are installed when possible.
+    # Components can require peer versions that conflict, and npm then fails.
+    # --legacy-peer-deps installs no peer dependencies at all
+    if [ -z "$peers_skipped" ] && _npm_peer_conflict "$output"; then
+      peers_skipped=1
+      npm_options+=(--legacy-peer-deps)
+      title="Npm install, skipping peer dependencies because some conflict"
+      continue
+    fi
     # When a required version is newer than the minimum age and no older one
     # will do, as with an exact pin, npm fails and names the package. Exempt
     # that one package and try again

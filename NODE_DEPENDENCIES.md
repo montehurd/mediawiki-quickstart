@@ -97,7 +97,8 @@ This script is idempotent—running it multiple times won't duplicate the worksp
 
 **`installer/install_node_dependencies`** (Bash)
 - Calls `configure_npm_workspaces`
-- Runs `npm install --legacy-peer-deps --foreground-scripts --ignore-scripts`, so dependencies can't run code at install time
+- Runs `npm install --foreground-scripts --ignore-scripts`, so dependencies can't run code at install time
+- Retries with `--legacy-peer-deps` when peer dependencies conflict, see [Peer dependency conflicts](#peer-dependency-conflicts)
 - Passes `--min-release-age`, see [Minimum Package Age](#minimum-package-age)
 - Runs `cypress install` for each installed copy of Cypress, since its binary normally comes from the skipped install script
 
@@ -151,9 +152,15 @@ The npm cache volume is mounted in these containers:
 
 Ensure your component's `package.json` is valid JSON. The workspace configuration relies on npm being able to parse all workspace member package files
 
-### Peer dependency warnings
+### Peer dependency conflicts
 
-Quickstart uses `--legacy-peer-deps` to handle peer dependency conflicts more permissively, preventing installation failures from strict peer dependency resolution
+npm installs peer dependencies, and some tests need them. When installed components require peer versions that conflict, npm fails, and the installer retries with `--legacy-peer-deps`, which installs no peer dependencies at all:
+
+```
+Npm install, skipping peer dependencies because some conflict
+```
+
+Tests that need a peer dependency can then fail with a missing module
 
 ### Checking installed dependencies
 
