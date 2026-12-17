@@ -28,7 +28,7 @@ prepare() {
     -e BRANCH="${BRANCH:-}" \
     -e VERBOSE \
     -e HOST_UID="$(id -u)" \
-    bash:5.1.16-alpine3.21 /usr/local/bin/bash -c '
+    bash:5.1.16-alpine3.25 /usr/local/bin/bash -c '
       apk add --no-cache git >/dev/null 2>&1
       adduser -D -u $HOST_UID tempuser 2>/dev/null
       su tempuser -s /usr/local/bin/bash -c "

@@ -36,7 +36,7 @@ delete_mediawiki_folder() {
           docker run --rm --cpus=0.5 \
             -v "$temp_dir:/data" \
             -u root \
-            bash:5.1.16-alpine3.21 sh -c "find /data -print0 | xargs -0 -P \$(nproc) chown -h -f $(id -u):$(id -g)" \
+            bash:5.1.16-alpine3.25 sh -c "find /data -print0 | xargs -0 -P \$(nproc) chown -h -f $(id -u):$(id -g)" \
             >/dev/null 2>&1
           nice -n 19 rm -rf "$temp_dir"
         fi
