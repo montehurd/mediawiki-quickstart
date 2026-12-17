@@ -4,11 +4,13 @@ Get them here:
 
 https://horizon.wikimedia.org/identity/application_credentials/
 
-Use them to set these two vars in `ci.components.tofu/.env` (but don't commit them - they are secret!):
+Export these two vars in your shell before using `./run`. They are secret, so they are not kept in a file in this repo:
 ```bash
-export OS_APPLICATION_CREDENTIAL_ID=""
-export OS_APPLICATION_CREDENTIAL_SECRET=""
+export OS_APPLICATION_CREDENTIAL_ID=...
+export OS_APPLICATION_CREDENTIAL_SECRET=...
 ```
+
+`./run` stops with an error if either one is not set
 
 Once those vars are set, you can use the `./run` script to bring up a Tofu Docker environment synced with the mediawiki-quickstart project:
 ```bash
