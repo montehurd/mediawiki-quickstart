@@ -9,11 +9,6 @@ if [ -z "${GIT_CLONE_BASE_URL:-}" ]; then
   exit 1
 fi
 
-_get_component_type() {
-  local component_path="$1"
-  dirname "$component_path"
-}
-
 _get_component_name() {
   local component_path="$1"
   basename "$component_path"
@@ -46,6 +41,8 @@ _clone_component() {
   fi
 
   local repository="$GIT_CLONE_BASE_URL/$component_path"
+  # A folder left by an install that failed can't be cloned over
+  rm -rf "${component_path:?}"
 
   if ! clone_git_repo "$repository" "$component_path" true "${BRANCH:-}"; then
     echo "Failed to clone repository '$repository'"
@@ -74,15 +71,6 @@ _install_php_and_node_dependencies() {
     echo "Failed to install Node dependencies"
     exit 1
   fi
-}
-
-_link_components() {
-  for component_path in "$@"; do
-    echo "" >>Components.php
-    echo "# Local settings for '$(_get_component_name "$component_path")' $(_get_component_type "$component_path")" >>Components.php
-    local local_settings_path="$(_get_component_local_settings_path "$component_path")"
-    echo "require_once \"$local_settings_path\";" >>Components.php
-  done
 }
 
 prepare() {
@@ -146,9 +134,6 @@ prepare() {
       exit 1
     fi
   done
-
-  # Linking needs to happen in-order (ie not parallel/async)
-  _link_components "$@" 2>&1 | verboseOrDotPerLine "Linking component(s) LocalSettings.php to Mediawiki Core LocalSettings.php"
 
   _install_php_and_node_dependencies
 }

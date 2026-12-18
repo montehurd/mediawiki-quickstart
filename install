@@ -104,14 +104,6 @@ install() {
     exit 1
   fi
 
-  # Its idle runJobs.php keeps its startup settings and would rebuild the l10n cache
-  # without these components. --timeout 0 since its entrypoint ignores SIGTERM
-  docker compose restart --timeout 0 mediawiki-jobrunner 2>&1 | verboseOrDotPerLine "Restart job runner to load the new settings"
-  if [ "${PIPESTATUS[0]}" -ne 0 ]; then
-    reportStepFailure "Job runner restart failed. Exiting"
-    exit 1
-  fi
-
   # The only install step that runs as root. It installs the packages that
   # components list in their packages.txt, and runs no component code
   install_status=0
@@ -119,6 +111,24 @@ install() {
     install_status=$?
   if [ "$install_status" -ne 0 ]; then
     return "$install_status"
+  fi
+
+  # MediaWiki loads the components from here on, which is what makes them count
+  # as installed. The steps above can fail for outside reasons, such as a
+  # download. They leave the components not installed, so the install can be run again
+  install_status=0
+  ./shellto -e VERBOSE m /var/local/installer/link_components $components ||
+    install_status=$?
+  if [ "$install_status" -ne 0 ]; then
+    return "$install_status"
+  fi
+
+  # Its idle runJobs.php keeps its startup settings and would rebuild the l10n cache
+  # without these components. --timeout 0 since its entrypoint ignores SIGTERM
+  docker compose restart --timeout 0 mediawiki-jobrunner 2>&1 | verboseOrDotPerLine "Restart job runner to load the new settings"
+  if [ "${PIPESTATUS[0]}" -ne 0 ]; then
+    reportStepFailure "Job runner restart failed. Exiting"
+    exit 1
   fi
 
   # Installation steps that need to happen after component docker-compose.yml services are brought up

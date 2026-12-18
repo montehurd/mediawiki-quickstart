@@ -1,0 +1,26 @@
+#!/bin/bash
+
+# Adds each component's LocalSettings.php to the settings MediaWiki loads, which
+# is what makes a component count as installed
+
+set -eu
+
+source "/var/local/common/utility.sh"
+
+link_components() {
+  local component_path
+  # In the order given, since a component can depend on an earlier one
+  for component_path in "$@"; do
+    echo "" >>Components.php
+    echo "# Local settings for '$(basename "$component_path")' $(dirname "$component_path")" >>Components.php
+    echo "require_once \"/var/local/$component_path/LocalSettings.php\";" >>Components.php
+  done
+}
+
+if [[ "$0" == "${BASH_SOURCE[0]}" ]]; then
+  link_components "$@" 2>&1 | verboseOrDotPerLine "Linking component(s) LocalSettings.php to Mediawiki Core LocalSettings.php"
+  if [ "${PIPESTATUS[0]}" -ne 0 ]; then
+    reportStepFailure "Linking component LocalSettings.php files failed. Exiting"
+    exit 1
+  fi
+fi
