@@ -1,0 +1,44 @@
+#!/bin/bash
+
+# Installs the Debian packages that components list in their 'packages.txt'.
+# This is the only install step that runs as root, so it takes package names
+# and runs no component code
+
+set -eu
+
+source "/var/local/common/utility.sh"
+
+install_packages() {
+  local packages=() component_path packages_file name
+  for component_path in "$@"; do
+    packages_file="/var/local/$component_path/packages.txt"
+    [ -f "$packages_file" ] || continue
+    while read -r name || [ -n "$name" ]; do
+      if [ -z "$name" ] || [[ "$name" == \#* ]]; then
+        continue
+      fi
+      # Debian's rule for package names, so that nothing else, such as an
+      # apt-get option, reaches the command below
+      if ! [[ "$name" =~ ^[a-z0-9][a-z0-9+.-]+$ ]]; then
+        echo "Invalid package name '$name' in '$component_path/packages.txt'. Exiting"
+        return 1
+      fi
+      packages+=("$name")
+    done <"$packages_file"
+  done
+
+  if [ "${#packages[@]}" -eq 0 ]; then
+    return 0
+  fi
+
+  (apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y -- "${packages[@]}") 2>&1 |
+    verboseOrDotPerLine "Install packages: ${packages[*]}"
+  if [ "${PIPESTATUS[0]}" -ne 0 ]; then
+    reportStepFailure "Package installation failed. Exiting"
+    return 1
+  fi
+}
+
+if [[ "$0" == "${BASH_SOURCE[0]}" ]]; then
+  install_packages "$@"
+fi

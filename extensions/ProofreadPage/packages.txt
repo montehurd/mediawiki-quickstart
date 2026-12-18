@@ -1,0 +1,3 @@
+# DjVu tools, and netpbm for pnmtojpeg, which the tests need
+djvulibre-bin
+netpbm

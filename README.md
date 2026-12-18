@@ -105,6 +105,7 @@ extensions/
   |--IPInfo/
   |----LocalSettings.php       (required)
   |----setup.sh                (optional)
+  |----packages.txt            (optional)
   |----dependencies.yml        (optional)
   |----pages/                  (optional)
   |----docker-compose.yml      (optional)
@@ -114,6 +115,7 @@ skins/
   |--MonoBook/
   |----LocalSettings.php       (required)
   |----setup.sh                (optional)
+  |----packages.txt            (optional)
   |----dependencies.yml        (optional)
   |----pages/                  (optional)
   |----docker-compose.yml      (optional)
@@ -152,6 +154,21 @@ The installer automatically clones your components repo so you don't have to
 This is where you can put any shell scripting that needs to execute to set up your component
 
 It is executed relative to MediaWiki's directory in the `mediawiki` container - i.e. `pwd` placed in your `setup.sh` will output `/var/www/html/w`
+
+It does not run as root. If your component needs packages installed, list them in `packages.txt`
+
+### packages.txt (optional)
+
+This is where you can list the Debian packages your component needs, one name per line
+
+```text
+ghostscript
+imagemagick
+```
+
+The installer installs them with `apt-get` in the `mediawiki` container before it runs your `setup.sh`
+
+Lines starting with `#` are comments
 
 ### dependencies.yml (optional)
 

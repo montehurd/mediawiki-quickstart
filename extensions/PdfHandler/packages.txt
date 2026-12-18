@@ -1,0 +1,3 @@
+ghostscript
+imagemagick
+xpdf-utils
