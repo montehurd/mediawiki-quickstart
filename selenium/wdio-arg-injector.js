@@ -33,6 +33,13 @@ const isCypress = process.argv[1] && (
   process.argv[1].endsWith('/cypress')
 );
 
+// With --wait-for-debugger the wdio worker pauses here until a debugger attaches.
+// An --inspect-brk in NODE_OPTIONS would also pause every helper process wdio starts
+const isWdioWorker = process.argv[1] && process.argv[1].includes('@wdio/local-runner');
+if (isWdioWorker && process.env.WDIO_WAIT_FOR_DEBUGGER) {
+  require('inspector').open(9229, '0.0.0.0', true);
+}
+
 // console.log(`Injection candidate process: ${process.argv[1]}`)
 if (!isWdio && !isCypress) {
   return;
@@ -106,7 +113,7 @@ let extraArgs = args.slice(firstFlagIndex);
 if (isWdio) {
   const waitIndex = extraArgs.indexOf('--wait-for-debugger');
   if (waitIndex !== -1) {
-    process.env.NODE_OPTIONS = (process.env.NODE_OPTIONS || '') + ' --inspect-brk=0.0.0.0:9229';
+    process.env.WDIO_WAIT_FOR_DEBUGGER = '1';
     extraArgs.splice(waitIndex, 1);
 
     const maxIndex = extraArgs.indexOf('--maxInstances');
