@@ -120,6 +120,12 @@ if (isWdio) {
     if (maxIndex !== -1) extraArgs.splice(maxIndex, 2);
     extraArgs.push('--maxInstances', '1');
 
+    // A test paused on a breakpoint would otherwise fail at Mocha's time limit.
+    // An hour, since wdio fails every hook when the limit is turned off with 0
+    if (!extraArgs.some(arg => arg.startsWith('--mochaOpts.timeout'))) {
+      extraArgs.push('--mochaOpts.timeout', '3600000');
+    }
+
     setTimeout(() => console.error(`
 \x1b[32mWaiting for debugger attachment ("--wait-for-debugger" flag detected)...\x1b[0m
 \x1b[33m
