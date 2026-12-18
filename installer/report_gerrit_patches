@@ -1,0 +1,30 @@
+#!/bin/bash
+
+# Says where each patch in GERRIT_PATCHES is checked out. A repository that
+# cannot fetch a patch skips it without a word, so a patch that no repository
+# has would otherwise go unnoticed
+
+set -eu
+
+cd /var/www/html/w
+
+RED='\033[0;31m'
+NC='\033[0m'
+
+echo
+for change_ref in ${GERRIT_PATCHES:-}; do
+  # The branch clone_git_repo checks a fetched patch out to
+  branch_name=${change_ref//[^a-zA-Z0-9]/-}
+  repos=""
+  for repo in . extensions/* skins/*; do
+    if [ "$(cat "$repo/.git/HEAD" 2>/dev/null)" = "ref: refs/heads/$branch_name" ]; then
+      [ "$repo" != . ] || repo="MediaWiki core"
+      repos+="${repos:+, }$repo"
+    fi
+  done
+  if [ -n "$repos" ]; then
+    echo "Gerrit patch $change_ref is checked out in $repos"
+  else
+    printf "${RED}Gerrit patch %s was not applied to any repository${NC}\n" "$change_ref"
+  fi
+done

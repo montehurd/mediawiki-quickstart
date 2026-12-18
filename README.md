@@ -784,6 +784,8 @@ The order the patches are specified DOES NOT correspond to the order of the comp
 
 Gerrit patch numbers ( the `NNNNNNN` part above ) are repo-specific, so it's safe to assume your patches will only be found / applied to intended repos
 
+When an install finishes, Quickstart lists where each patch is checked out, and warns about any patch that was applied to no repository
+
 This approach is used because Quickstart's component installer also installs the dependencies of given components - ie you could do something like this, where `refs/changes/94/1234567/6` is an AdvancedSearch patch, and `refs/changes/54/9876543/2` is a Elastica patch ( which gets installed implicitly when you install AdvancedSearch ):
 
 ```bash

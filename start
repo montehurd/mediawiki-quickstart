@@ -73,6 +73,8 @@ start() {
     if [[ "${SKIP_SKIN:-0}" != "1" ]]; then
       use_skin "Vector"
     else
+      # The skin install reports the patches otherwise
+      [ -z "${GERRIT_PATCHES:-}" ] || ./shellto -e GERRIT_PATCHES m /var/local/installer/report_gerrit_patches
       open_special_version_page
     fi
     return 0
