@@ -31,15 +31,18 @@ delete_mediawiki_folder() {
       # Launch detached removal process with permissions
       # assertion fallback
       (
-        # Use 'nice' to specify low priority
-        if ! nice -n 19 rm -rf "$temp_dir"; then
-          docker run --rm --cpus=0.5 \
-            -v "$temp_dir:/data" \
-            -u root \
-            bash:5.3.20-alpine3.25@sha256:86e6fc84d9b6aee1501da6eeaf3b5c89b7c3dc2b57de12fa4c642d02f8b66fd1 sh -c "find /data -print0 | xargs -0 -P \$(nproc) chown -h -f $(id -u):$(id -g)" \
-            >/dev/null 2>&1
-          nice -n 19 rm -rf "$temp_dir"
-        fi
+        # Folders left by a removal that was cut short are finished here too
+        for dir in "$(dirname "$temp_dir")"/.mediawiki-delete-*; do
+          # Use 'nice' to specify low priority
+          if ! nice -n 19 rm -rf "$dir"; then
+            docker run --rm --cpus=0.5 \
+              -v "$dir:/data" \
+              -u root \
+              bash:5.3.20-alpine3.25@sha256:86e6fc84d9b6aee1501da6eeaf3b5c89b7c3dc2b57de12fa4c642d02f8b66fd1 sh -c "find /data -print0 | xargs -0 -P \$(nproc) chown -h -f $(id -u):$(id -g)" \
+              >/dev/null 2>&1
+            nice -n 19 rm -rf "$dir"
+          fi
+        done
       ) &>/dev/null &
     else
       echo "Failed to move mediawiki directory to temp location"
