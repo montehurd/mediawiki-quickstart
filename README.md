@@ -607,6 +607,8 @@ Get quick shell access to running MediaWiki containers with these commands
 ./shellto n
 ```
 
+This container only runs once `./run_selenium_tests` has started it
+
 Note: after shelling into a container you can use the "bash" command so you can do things like use the up arrow to view previous commands you have run
 
 If a command is specified, it is run in the specified container, `shellto` then returns to your host shell:
