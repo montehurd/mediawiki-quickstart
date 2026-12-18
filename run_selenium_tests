@@ -58,6 +58,10 @@ run_selenium_tests() {
       [ -f /var/www/html/w/.env ] && source /var/www/html/w/.env
       export CHROME_PATH
       timeout_after_seconds=900
+      # Someone is at the keyboard when a run waits for a debugger, and Ctrl-C ends it
+      if printf "%s" "$WDIO_INJECTION_ARGS" | base64 -d | tr "\0" "\n" | grep -qx -e --wait-for-debugger; then
+        timeout_after_seconds=0
+      fi
       timeout --kill-after=30 $timeout_after_seconds npm run selenium-test
       status=$?
       if [ $status -eq 124 ]; then
