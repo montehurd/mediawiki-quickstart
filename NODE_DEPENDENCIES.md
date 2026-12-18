@@ -162,6 +162,8 @@ Npm install, skipping peer dependencies because some conflict
 
 Tests that need a peer dependency can then fail with a missing module
 
+npm can crash while it writes the report of a conflict, and then it prints no error at all. The installer treats a failed `npm install` with no error as a conflict too
+
 ### Checking installed dependencies
 
 Shell into the mediawiki container and inspect the root `node_modules`:

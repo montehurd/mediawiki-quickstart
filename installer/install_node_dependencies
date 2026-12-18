@@ -10,9 +10,12 @@ _npm_package_blocked_by_age() {
   sed -n 's/^npm error notarget No matching version found for \(.*\)@[^@]* with a date before .*/\1/p' "$1" | head -n 1
 }
 
-# Succeeds when the npm output file $1 reports peer dependencies that conflict
+# Succeeds when the npm output file $1 shows peer dependencies that conflict.
+# npm reports the conflict, or crashes while writing that report, and then the
+# only error line it prints is the one naming its log file
 _npm_peer_conflict() {
-  grep -q '^npm error code ERESOLVE' "$1"
+  grep -q '^npm error code ERESOLVE' "$1" && return 0
+  [ -z "$(grep '^npm error' "$1" | grep -v 'A complete log of this run can be found in')" ]
 }
 
 # Runs 'npm install', skipping package versions published in the last $1 days
@@ -36,8 +39,9 @@ _npm_install() {
     [ "$status" -ne 0 ] || break
     # Some tests need peer dependencies, so they are installed when possible.
     # Components can require peer versions that conflict, and npm then fails.
-    # --legacy-peer-deps installs no peer dependencies at all
-    if [ -z "$peers_skipped" ] && _npm_peer_conflict "$output"; then
+    # --legacy-peer-deps installs no peer dependencies at all. npm exits 1 on a
+    # conflict. A timeout or a killed npm prints no error either, and is not one
+    if [ -z "$peers_skipped" ] && [ "$status" -eq 1 ] && _npm_peer_conflict "$output"; then
       peers_skipped=1
       npm_options+=(--legacy-peer-deps)
       title="Npm install, skipping peer dependencies because some conflict"
