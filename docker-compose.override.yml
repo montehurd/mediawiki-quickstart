@@ -77,6 +77,8 @@ services:
   selenium:
     image: ghcr.io/montehurd/mediawiki-docker-images/selenium:latest
     pull_policy: daily
+    # An init process reaps the browser processes that test runs leave behind
+    init: true
     environment:
       <<: *default-environment
       MW_SERVER: http://localhost:8080
