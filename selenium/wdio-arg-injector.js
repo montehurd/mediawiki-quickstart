@@ -33,6 +33,9 @@ const isCypress = process.argv[1] && (
   process.argv[1].endsWith('/cypress')
 );
 
+// cypress-parallel starts several Cypress workers and gives each a share of the spec files
+const isCypressParallel = process.argv[1] && /\/cypress-parallel(\/cli\.js)?$/.test(process.argv[1]);
+
 // With --wait-for-debugger the wdio worker pauses here until a debugger attaches.
 // An --inspect-brk in NODE_OPTIONS would also pause every helper process wdio starts
 const isWdioWorker = process.argv[1] && process.argv[1].includes('@wdio/local-runner');
@@ -41,7 +44,7 @@ if (isWdioWorker && process.env.WDIO_WAIT_FOR_DEBUGGER) {
 }
 
 // console.log(`Injection candidate process: ${process.argv[1]}`)
-if (!isWdio && !isCypress) {
+if (!isWdio && !isCypress && !isCypressParallel) {
   return;
 }
 
@@ -149,6 +152,21 @@ if (specIndex !== -1) {
       extraArgs[specIndex + 1] = process.cwd() + '/' + specPath;
     }
   }
+}
+
+// cypress-parallel takes --spec itself, as the list of files to share out. A worker
+// given it too would run every one of those files, not only its share
+if (isCypressParallel) {
+  if (specIndex !== -1 && specIndex + 1 < extraArgs.length) {
+    const [, pattern] = extraArgs.splice(specIndex, 2);
+    const files = require('fs').globSync(pattern);
+    const specArgs = ['--spec', ...(files.length ? files : [pattern])];
+    console.error('Injecting cypress-parallel args:', specArgs);
+    process.argv.push(...specArgs);
+  }
+  // The workers inherit the remaining args
+  process.env.WDIO_INJECTION_ARGS = Buffer.from(extraArgs.join('\0')).toString('base64');
+  return;
 }
 
 if (isCypress) {
