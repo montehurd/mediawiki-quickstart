@@ -12,6 +12,7 @@ packages:
   - containerd.io
   - docker-buildx-plugin
   - docker-compose-plugin
+  - nftables
 
 users:
   - name: quickstart
@@ -72,6 +73,26 @@ runcmd:
     chown -R quickstart:quickstart /mnt/data/quickstart
   - mkdir -p /mnt/data/selenium-results
   - chown -R quickstart:quickstart /mnt/data/selenium-results
+  # Refuse new connections from containers to the cloud metadata service and to
+  # other Cloud VPS instances (172.16.0.0/17). The table is separate from Docker's
+  # own rules, and the drop-in loads it before each Docker start
+  - |
+    cat > /etc/quickstart-container-egress.nft << 'NFTEOF'
+    destroy table inet quickstart_container_egress
+    table inet quickstart_container_egress {
+      chain forward {
+        type filter hook forward priority filter; policy accept;
+        ct state new ip daddr { 169.254.169.254, 172.16.0.0/17 } counter reject
+      }
+    }
+    NFTEOF
+    mkdir -p /etc/systemd/system/docker.service.d
+    cat > /etc/systemd/system/docker.service.d/container-egress.conf << 'DROPINEOF'
+    [Service]
+    ExecStartPre=-/usr/sbin/nft -f /etc/quickstart-container-egress.nft
+    DROPINEOF
+    systemctl daemon-reload
+    nft -f /etc/quickstart-container-egress.nft
   # Configure Docker MTU to match host interface to prevent SSL/TLS handshake failures
   # Cloud providers (AWS, GCP, Azure) often use MTU values <1500 (e.g., 1450) to accommodate
   # overlay network headers (VXLAN, GRE). Docker defaults to 1500, causing packet fragmentation
