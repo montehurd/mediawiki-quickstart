@@ -8,6 +8,11 @@ MEDIAWIKI_PORT=8080
 SPECIAL_VERSION_URL="http://localhost:$MEDIAWIKI_PORT/wiki/Special:Version"
 HOST_UID=$(id -u)
 HOST_GID=$(id -g)
+# The containers run as this user, so root here would make them run as root
+if [ "$HOST_UID" -eq 0 ]; then
+  echo "Quickstart can't be run as root, because its containers would then run as root too. Run it as a regular user"
+  exit 1
+fi
 HOST_IP=$(ipconfig getifaddr en0 2>/dev/null || hostname -I 2>/dev/null | awk '{print $1}')
 # Use HOST_IP sparingly, especially inside containers
 
