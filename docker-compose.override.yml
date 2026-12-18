@@ -102,9 +102,17 @@ services:
   qunit:
     image: ghcr.io/montehurd/mediawiki-docker-images/qunit:latest
     pull_policy: daily
+    # The tests need no root user or privileges
+    user: "${MW_DOCKER_UID}:${MW_DOCKER_GID}"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     environment:
       MW_SERVER: http://localhost:8080
       MW_SCRIPT_PATH: /w
+      # Firefox hangs at startup without a home folder it can write to
+      HOME: /tmp
     # 'service:mediawiki-web' network_mode makes the qunit container share the network namespace
     # with the web container - meaning they share the same IP address and localhost refers to the same place
     # This vastly simplifies isolating/running qunit in a separate container
