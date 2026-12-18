@@ -199,6 +199,15 @@ Notice how the Elastica `docker-compose.yml` also specifies a couple values for 
 
 This is allowed, of course, but try to keep such changes to core MediaWiki containers to a minimum - your component's `docker-compose.yml` should be mostly concerned with your component
 
+`./remove` and `./fresh_install` keep any volume your `docker-compose.yml` declares. To have them delete a volume, label it:
+
+```yaml
+volumes:
+  my_data:
+    labels:
+      mediawiki-quickstart.remove: "true"
+```
+
 ### setup.SERVICE_NAME.sh (optional)
 
 If your component's `docker-compose.yml` defines a service which needs its own setup commands to be run, you can add a `setup.SERVICE_NAME.sh` script to your component's manifest folder. When your component is installed, the setup script will be run in your service's container after the installer brings it up

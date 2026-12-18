@@ -51,11 +51,21 @@ delete_mediawiki_folder() {
   fi
 }
 
+# Deletes the volumes that components label for removal, such as a search
+# index, so they do not outlast the wiki
+delete_labelled_volumes() {
+  local volume
+  for volume in $(docker volume ls -q --filter "label=mediawiki-quickstart.remove=true"); do
+    docker volume rm "$volume"
+  done
+}
+
 remove() {
   if ! confirm_action "Are you sure you want to delete mediawiki containers and EVERYTHING in \"$MEDIAWIKI_PATH\""; then
     exit 1
   fi
   docker compose -p mediawiki down --remove-orphans 2>&1 | verboseOrDotPerLine "Docker compose down"
+  delete_labelled_volumes 2>&1 | verboseOrDotPerLine "Delete labelled volumes"
   delete_mediawiki_folder
   if [[ "${RECLAIM_DISK_SPACE:-0}" = "1" ]]; then
     ./reclaim_disk_space_if_needed 2>&1 | verboseOrDotPerLine "Reclaim disk space if needed"

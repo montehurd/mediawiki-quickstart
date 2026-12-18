@@ -16,7 +16,7 @@ services:
     image: docker-registry.wikimedia.org/repos/search-platform/cirrussearch-opensearch-image:v1.3.20-12
     pull_policy: daily
     volumes:
-      - opensearchdata:/usr/share/opensearch/data
+      - opensearch_data:/usr/share/opensearch/data
     environment:
       - discovery.type=single-node
       - bootstrap.system_call_filter=false
@@ -36,5 +36,8 @@ services:
       start_period: 10s
 
 volumes:
-  opensearchdata:
+  opensearch_data:
     driver: local
+    # './remove' deletes volumes that have this label
+    labels:
+      mediawiki-quickstart.remove: "true"
