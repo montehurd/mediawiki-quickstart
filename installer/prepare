@@ -131,7 +131,7 @@ prepare() {
   # Verify all clones succeeded (clone failures can be swallowed by pipes)
   for component_path in "$@"; do
     if [ ! -d "$component_path/.git" ]; then
-      echo "Failed to clone '$component_path'"
+      reportStepFailure "Failed to clone '$component_path'"
       exit 1
     fi
     # An archived or moved-to-core repo still clones, but update.php can't load it

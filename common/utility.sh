@@ -374,16 +374,26 @@ clone_git_repo() {
 
   local max_retries=5
   local attempt=1
+  local output
+  output=$(mktemp)
   while [ $attempt -le $max_retries ]; do
     # The formatter is the last command in this pipeline and always exits 0,
     # so the pipeline's overall status can't detect a failed clone. Read
     # git's real exit code from PIPESTATUS immediately after the pipeline
     git -c "http.userAgent=${git_user_agent}" clone --progress --single-branch ${branch_arg} ${recurse_flag} ${clone_depth} "${repo_url}" "${target_path}" 2>&1 |
+      tee "$output" |
       verboseOrDotPerLine "Git clone ${branch_arg}${recurse_flag}${clone_depth:-full depth}${repo_url} to '${target_path}'" "use CLONE_DEPTH=0 for full depth"
     if [ "${PIPESTATUS[0]}" -eq 0 ]; then
       break
     fi
+    # No later attempt can find a branch the repository does not have
+    if [ -n "$branch" ] && grep -qF "Remote branch $branch not found" "$output"; then
+      rm -f "$output"
+      reportStepFailure "Branch '$branch' not found in repository '$repo_url'"
+      return 1
+    fi
     if [ $attempt -eq $max_retries ]; then
+      rm -f "$output"
       reportStepFailure "Failed to clone repository '$repo_url' after $max_retries attempts"
       return 1
     fi
@@ -397,6 +407,7 @@ clone_git_repo() {
     sleep "$retry_delay"
     attempt=$((attempt + 1))
   done
+  rm -f "$output"
   if [ ! -d "$target_path/.git" ]; then
     return 1
   fi
