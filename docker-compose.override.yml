@@ -79,6 +79,15 @@ services:
     pull_policy: daily
     # An init process reaps the browser processes that test runs leave behind
     init: true
+    # The tests need no root user or privileges. The capability kept is for
+    # the root chown of the cache folders when the container starts
+    user: "${MW_DOCKER_UID}:${MW_DOCKER_GID}"
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+    security_opt:
+      - no-new-privileges:true
     environment:
       <<: *default-environment
       MW_SERVER: http://localhost:8080
