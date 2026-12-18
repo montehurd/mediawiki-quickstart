@@ -214,7 +214,7 @@ Then you run:
 
 ## Activating a skin
 
-After installing a skin you can this to activate it:
+After installing a skin you can use this to activate it:
 
 ```bash
 ./make_skin_default YOUR_SKIN
@@ -296,7 +296,7 @@ Run a variety of tests using the commands below
 
 ```bash
 ./run_qunit
-````
+```
 
 ## Jest
 
@@ -304,7 +304,7 @@ Run a variety of tests using the commands below
 
 ```bash
 ./run_jest
-````
+```
 
 ## Selenium
 
@@ -412,7 +412,7 @@ You can also run all core, skin and extension tests with one command:
 
 ```bash
 ./install_all skins extensions
-./run_selenium_tests --spec "{+(skins|extensions)/*/,}tests/selenium/*specs/**/*.js"
+./run_selenium_tests --spec "{+(skins|extensions)/*/,}tests/selenium/**/*specs/**/*.js"
 ```
 
 ### WDIO Flags
@@ -832,14 +832,14 @@ MW_DBTYPE=mysql MW_DBSERVER=mediawiki-mysql-1 COMPOSE_PROFILES="default,mysql" M
 
 ## MySQL backup and restoration
 
-- When using Quickstart's built-in MySQL container, you can save a zipped backup of the "mysql-data" folder to the "mysql-backups" folder (the backup file will have the timestamp in its name, ie 'mysql-backups/mysql.2025-02-12_16-49-46-0600-CST.gz')
+- When using Quickstart's built-in MySQL container, you can save a zipped backup of the "mysql-data" folder to the "mysql-backups" folder (the backup file will have the timestamp in its name, ie 'mysql-backups/mysql.backup.2025-02-12_16-49-46-0600-CST.gz')
 ```bash
 ./mysql_backup
 ```
 
 - You can also restore a zipped backup from "mysql-backups" to "mysql-data"
 ```bash
-./mysql_restore_from_backup mysql-backups/mysql.2025-02-12_16-49-46-0600-CST.gz
+./mysql_restore_from_backup mysql-backups/mysql.backup.2025-02-12_16-49-46-0600-CST.gz
 ```
 
 - If you want a backup restored when you run `./fresh_install` place the backup here naming it 'mysql.backup.gz':
