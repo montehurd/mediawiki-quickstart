@@ -763,27 +763,29 @@ MIN_PACKAGE_AGE_DAYS=0 ./fresh_install
 
 In this example, MediaWiki core is cloned and, if found, the specified Gerrit patch is fetched and applied to it
 
+Replace `refs/changes/NN/NNNNNNN/N` with your change's ref, which Gerrit shows in the change's "Download patch" dialog
+
 ```bash
-GERRIT_PATCHES="refs/changes/94/1146994/6" ./fresh_install
+GERRIT_PATCHES="refs/changes/NN/NNNNNNN/N" ./fresh_install
 ```
 ### Specify Gerrit patch(es) for component(s) installation
 
 You can also specify multiple space-separated patches:
 
 ```bash
-GERRIT_PATCHES="refs/changes/94/1146994/6 refs/changes/67/987654/2" ./install skins/Timeless extensions/AdvancedSearch extensions/Math
+GERRIT_PATCHES="refs/changes/NN/NNNNNNN/N refs/changes/MM/MMMMMMM/M" ./install skins/Timeless extensions/AdvancedSearch extensions/Math
 ```
 
 ### Gerrit patch details
 
 The order the patches are specified DOES NOT correspond to the order of the components passed to `install`
 
-Gerrit patch numbers ( like `1146994` above ) are repo-specific, so it's safe to assume your patches will only be found / applied to intended repos
+Gerrit patch numbers ( the `NNNNNNN` part above ) are repo-specific, so it's safe to assume your patches will only be found / applied to intended repos
 
-This approach is used because Quickstart's component installer also installs the dependencies of given components - ie you could do something like this, where `refs/changes/94/1234567/6` is a MediaWiki core patch, and `refs/changes/54/9876543/2` is a Elastica patch ( which gets installed implicitly when you install AdvancedSearch ):
+This approach is used because Quickstart's component installer also installs the dependencies of given components - ie you could do something like this, where `refs/changes/94/1234567/6` is an AdvancedSearch patch, and `refs/changes/54/9876543/2` is a Elastica patch ( which gets installed implicitly when you install AdvancedSearch ):
 
 ```bash
-GERRIT_PATCHES="refs/changes/94/1234567/6 refs/changes/54/9876543/2 ./install extensions/AdvancedSearch
+GERRIT_PATCHES="refs/changes/94/1234567/6 refs/changes/54/9876543/2" ./install extensions/AdvancedSearch
 ```
 
 # MySQL
