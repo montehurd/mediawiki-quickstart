@@ -316,7 +316,7 @@ Quickstart provides a flexible `run_selenium_tests` script which can be used to 
 
 `Usage: ./run_selenium_tests [component_path] [wdio_flags...]`
 
-If invoked with a component path (such as `skins/MinervaNeue` or `extensions/Echo`) it runs the component's Selenium tests
+If invoked with a component path (such as `extensions/Echo`) it runs the component's Selenium tests
 
 If invoked without a component path it runs MediaWiki core's Selenium tests
 
