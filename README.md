@@ -710,13 +710,13 @@ MW_DOCKER_BIND_ADDRESS=0.0.0.0 ./fresh_install
 ## Specify branch for MediaWiki core installation
 
 ```bash
-BRANCH="wmf/1.44.0-wmf.20" ./fresh_install
+BRANCH="REL1_46" ./fresh_install
 ```
 
 ## Specify branch for component(s) installation
 
 ```bash
-BRANCH="wmf/1.44.0-wmf.20" ./install extension/IPInfo skin/Monobook
+BRANCH="REL1_46" ./install extensions/IPInfo skins/MonoBook
 ```
 
 ## Skip rebuilding the localization cache after installing components
