@@ -21,6 +21,21 @@ const staticTypes = {
   '.png': 'image/png'
 }
 
+// Sent with every response. A page may load from and send to this server only,
+// and inline scripts don't run, so a log page can't run code or reach other sites.
+// Inline styles stay allowed, since the log pages carry their colors that way
+const securityHeaders = {
+  'X-Content-Type-Options': 'nosniff',
+  'Content-Security-Policy': [
+    "default-src 'self'",
+    "style-src 'self' 'unsafe-inline'",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'none'",
+    "frame-ancestors 'self'"
+  ].join( '; ' )
+}
+
 const getHeadersForFile = ( filename ) => {
   const ext = path.extname( filename ).toLowerCase()
   const extensionHeaders = {
@@ -126,6 +141,9 @@ const serveStatic = ( pathname, res ) => {
 }
 
 const server = http.createServer( async( req, res ) => {
+  for ( const [ k, v ] of Object.entries( securityHeaders ) ) {
+    res.setHeader( k, v )
+  }
   try {
     if ( req.method !== 'GET' && req.method !== 'HEAD' ) {
       return sendJson( res, 405, { error: 'Method not allowed' }, { Allow: 'GET, HEAD' } )
