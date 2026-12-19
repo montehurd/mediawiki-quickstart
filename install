@@ -140,11 +140,8 @@ install() {
 
   if [ "$install_status" -eq 0 ]; then
     if run_service_setup_for_components "$@"; then
-      # Restart if we ran any component service setup scripts
-      # Let's say "my_service" in a component docker-compose.yml did a shared volume on the
-      # QuickStart .env file and its "setup.my_service.sh" wrote a new env var to that file,
-      # this restart would ensure its immediate availability to all other services.
-      # There are likely other scenarios where the restart would be useful too
+      # Restart if we ran any component service setup scripts, so the other
+      # services pick up what the setup changed
       ./restart
     fi
     open_special_version_page

@@ -7,7 +7,8 @@ $wgPluggableAuth_Config = [
     'data' => [
       'providerURL' => 'http://' . $_SERVER['HOST_IP'] . ':8888/realms/test',
       'clientID' => 'wiki',
-      'clientsecret' => $_SERVER['CLIENT_SECRET']
+      // The secret that setup.keycloak.sh gives Keycloak's 'wiki' client
+      'clientsecret' => 'quickstart-test-secret'
     ]
   ]
 ];
