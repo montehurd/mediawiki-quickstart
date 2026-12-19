@@ -173,6 +173,12 @@ runcmd:
   - systemctl start results-server
   - systemctl enable selenium-test
   - systemctl start selenium-test
+  # Docker's packages come from Docker's own source, which the automatic
+  # upgrades only install from when it is listed
+  - |
+    cat > /etc/apt/apt.conf.d/52quickstart-docker-upgrades << 'EOL'
+    Unattended-Upgrade::Origins-Pattern:: "origin=Docker";
+    EOL
   - |
     mkdir -p /etc/systemd/journald.conf.d
     cat > /etc/systemd/journald.conf.d/size-limit.conf << 'EOL'
