@@ -12,18 +12,11 @@ set +e
 separator="-----------------------------------------------------------------"
 
 ansi2html() {
-  # Copy the input in rather than pipe it: 'docker exec -i' can lose the
-  # stdin EOF, leaving the conversion waiting forever. Conversions run one
-  # at a time, so a fixed path inside the container is safe
-  local input status=0
-  input=$(mktemp) || return 1
-  cat >"$input"
-  docker cp -q "$input" ansi2html:/tmp/input.log || status=$?
-  if [ "$status" -eq 0 ]; then
-    docker exec ansi2html sh -c 'ansi2html < /tmp/input.log' || status=$?
-  fi
-  rm -f "$input"
-  return $status
+  # Write the input to the mounted folder rather than pipe it: 'docker exec
+  # -i' can lose the stdin EOF, leaving the conversion waiting forever.
+  # Conversions run one at a time, so a fixed file name is safe
+  cat >"$ansi2html_input_dir/input.log" || return 1
+  docker exec ansi2html sh -c 'ansi2html < /input/input.log'
 }
 
 list_all_components() {
@@ -97,7 +90,14 @@ commit:
 
 if [[ "$0" == "${BASH_SOURCE[0]}" ]]; then
   docker rm -f ansi2html >/dev/null 2>&1 
-  docker run --platform linux/amd64 -d --name ansi2html -i --entrypoint cat ghcr.io/montehurd/mediawiki-docker-images/ansi2html:latest >/dev/null
+  # Logs hold output from the code under test, so the converter gets no
+  # network, privileges or write access, and reads each log from this folder
+  ansi2html_input_dir=$(mktemp -d)
+  docker run --platform linux/amd64 -d --name ansi2html -i --entrypoint cat \
+    --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
+    -u "$(id -u):$(id -g)" -v "$ansi2html_input_dir:/input:ro" \
+    ghcr.io/montehurd/mediawiki-docker-images/ansi2html:latest >/dev/null
   run_all "$@"
   docker rm -f ansi2html >/dev/null 2>&1 
+  rm -rf "${ansi2html_input_dir:?}"
 fi
