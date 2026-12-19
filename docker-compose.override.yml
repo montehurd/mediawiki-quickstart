@@ -139,8 +139,18 @@ services:
   novnc:
     image: ghcr.io/montehurd/mediawiki-docker-images/novnc:latest
     pull_policy: daily
+    # The desktop needs no privileges
+    cap_drop:
+      - ALL
     security_opt:
       - no-new-privileges:true
+    # It writes only to these two folders, which are kept in memory
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+      # World-writable, as the mount is owned by root and the desktop
+      # runs as the image's own user
+      - /home/novnc:mode=1777,size=64m
     environment:
       - NOVNC_PORT=8086
     ports:
