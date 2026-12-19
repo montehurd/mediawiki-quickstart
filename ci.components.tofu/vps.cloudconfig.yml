@@ -193,4 +193,9 @@ runcmd:
 package_update: true
 package_upgrade: true
 
+# The upgrade above can install a kernel newer than the running one
+power_state:
+  mode: reboot
+  condition: test -f /var/run/reboot-required
+
 final_message: "The system is finally up, after $UPTIME seconds"
