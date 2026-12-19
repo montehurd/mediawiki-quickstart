@@ -123,6 +123,10 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
+    # They write only to /tmp and the wiki folder
+    read_only: true
+    tmpfs:
+      - /tmp:size=1g
     environment:
       MW_SERVER: http://localhost:8080
       MW_SCRIPT_PATH: /w
