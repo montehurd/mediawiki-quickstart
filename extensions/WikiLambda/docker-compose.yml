@@ -6,6 +6,8 @@ services:
     # image: local-orchestrator:latest
     # and set pull_policy to missing, since a local build can't be pulled
     pull_policy: daily
+    security_opt:
+      - no-new-privileges:true
     # Loopback only, here and below: only this machine needs to reach these services
     ports:
       - 127.0.0.1:6254:6254
@@ -54,6 +56,8 @@ services:
     # image: local-evaluator-py:latest
     # and set pull_policy to missing, since a local build can't be pulled
     pull_policy: daily
+    security_opt:
+      - no-new-privileges:true
     ports:
       - 127.0.0.1:6928:6927
     environment:
@@ -65,6 +69,8 @@ services:
     # image: local-evaluator-js:latest
     # and set pull_policy to missing, since a local build can't be pulled
     pull_policy: daily
+    security_opt:
+      - no-new-privileges:true
     ports:
       - 127.0.0.1:6929:6927
     environment:

@@ -17,6 +17,8 @@ services:
   mediawiki:
     image: ghcr.io/montehurd/mediawiki-docker-images/mediawiki:latest
     pull_policy: daily
+    security_opt:
+      - no-new-privileges:true
     volumes:
       # Core's docker-compose.yml mounts its own folder here as './'. Compose
       # reads a copy of that file kept in ./common, so name the folder instead
@@ -39,6 +41,8 @@ services:
 
   mediawiki-web:
     pull_policy: daily
+    security_opt:
+      - no-new-privileges:true
     environment:
       <<: *default-environment
       MW_SERVER: http://localhost:8080
@@ -61,6 +65,8 @@ services:
 
   mediawiki-jobrunner:
     pull_policy: daily
+    security_opt:
+      - no-new-privileges:true
     environment:
       <<: *default-environment
     env_file: !override
@@ -133,6 +139,8 @@ services:
   novnc:
     image: ghcr.io/montehurd/mediawiki-docker-images/novnc:latest
     pull_policy: daily
+    security_opt:
+      - no-new-privileges:true
     environment:
       - NOVNC_PORT=8086
     ports:
@@ -145,6 +153,8 @@ services:
     image: ghcr.io/montehurd/mediawiki-docker-images/mysql:latest
     pull_policy: daily
     user: "${MW_DOCKER_UID}:${MW_DOCKER_GID}"
+    security_opt:
+      - no-new-privileges:true
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       interval: 5s
