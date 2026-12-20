@@ -1,9 +1,0 @@
-#!/bin/bash
-
-set -x
-
-ssh ci-components-2.mediawiki-quickstart.eqiad1.wikimedia.cloud << EOF
-sudo su
-echo "Rebooting..."
-reboot
-EOF

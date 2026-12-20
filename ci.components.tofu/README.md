@@ -44,3 +44,19 @@ docker run --rm --platform linux/amd64 --entrypoint tofu -u "$(id -u):$(id -g)" 
 ```
 
 Then review the change to `.terraform.lock.hcl` and commit it
+
+## Restarting the server
+
+Both commands abandon the run in progress. The next run starts by pulling the latest commit
+
+To start a new run right away, for example to test a commit you just pushed:
+```bash
+ssh ci-components-2.mediawiki-quickstart.eqiad1.wikimedia.cloud sudo systemctl restart selenium-test
+```
+
+Stopping the `selenium-test` service also restarts Docker and the results server
+
+To reboot the server:
+```bash
+ssh ci-components-2.mediawiki-quickstart.eqiad1.wikimedia.cloud sudo reboot
+```
