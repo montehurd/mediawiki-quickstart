@@ -29,10 +29,12 @@ cleanup:
     - mediawiki-quickstart-ci
   variables:
     GIT_STRATEGY: none  # Prevents Git operations for the cleanup job
+  # The runner user owns its builds and can use Docker, so only the Docker
+  # restart needs sudo
   script:
-    - sudo rm -rf /home/gitlab-runner/builds/*
+    - rm -rf /home/gitlab-runner/builds/*
     - sudo systemctl restart docker
-    - sudo docker system prune -af
+    - docker system prune -af
 
 # Note: if you need to restart the "test" stage from the Gitlab UI, restart the "cleanup" stage first
 test:
