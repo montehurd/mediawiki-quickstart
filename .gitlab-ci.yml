@@ -1,13 +1,13 @@
 #
-# The "mediawiki-quickstart-ci" tag below is from the "Runners" section of:
-# https://gitlab.wikimedia.org/repos/qte/mediawiki-quickstart/-/settings/ci_cd
+# The "mediawiki-quickstart-ci" tag below is the tag of this project's runner,
+# listed in the "Runners" section of:
+# https://gitlab.wikimedia.org/repos/test-platform/mediawiki-quickstart/-/settings/ci_cd
 #
-# The runner is a VPS instance associated with the "wikimedia-quickstart" project on:
+# The runner is the "ci-runner" VPS instance in the "mediawiki-quickstart" project on:
 # https://horizon.wikimedia.org/project/
 #
-# The VPS instance's Docker and gitlab-runner provisioning is handled by this repo
-# during the creation of the instance:
-# https://gitlab.wikimedia.org/mhurd/vps-provisioning
+# The instance is built by the Tofu setup in tofu/runner. Its runner is protected,
+# so jobs with this tag only start on protected branches
 #
 
 include:
