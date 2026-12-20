@@ -8,16 +8,28 @@ cd tofu/runner
 
 ## The runner token
 
-On its first boot the instance installs Docker and the runner, then registers the runner with GitLab. For that it needs a runner authentication token, which GitLab shows once when you create a runner under "Runners" here:
+On its first boot the instance installs Docker and the runner, then registers the runner with GitLab. For that it needs a runner authentication token, which GitLab gives out once, when a runner is created
+
+This creates the runner in GitLab and exports its token for `./run` without showing it. The token is secret, so it is not kept in a file in this repo. It needs `jq`, and `glab` logged in to gitlab.wikimedia.org:
+```bash
+export TF_VAR_gitlab_runner_token=$(glab api --hostname gitlab.wikimedia.org -X POST user/runners \
+  -f runner_type=project_type -f project_id=95 \
+  -f description=ci-runner -f tag_list=mediawiki-quickstart-ci \
+  -f run_untagged=false -f access_level=ref_protected | jq -r .token)
+```
+
+- `project_id=95` is this project
+- `tag_list` is the tag the jobs in `.gitlab-ci.yml` ask for
+- `access_level=ref_protected` limits the runner to pipelines on protected branches. `not_protected` lets it run them all
+
+Run it once, as each run creates another runner. Then check that the var holds a token:
+```bash
+[[ "$TF_VAR_gitlab_runner_token" == glrt-* ]] && echo set || echo "not set"
+```
+
+Runners are listed under "Runners" here, where one can also be created or an old one deleted:
 
 https://gitlab.wikimedia.org/repos/test-platform/mediawiki-quickstart/-/settings/ci_cd
-
-Give the runner the tag `mediawiki-quickstart-ci`, which the jobs in `.gitlab-ci.yml` ask for. Ticking "Protected" limits it to pipelines on protected branches
-
-Export the token before `./run`. It is secret, so it is not kept in a file in this repo:
-```bash
-export TF_VAR_gitlab_runner_token=glrt-...
-```
 
 Tofu only uses the token when it creates the instance, so the var can stay unset the rest of the time
 
