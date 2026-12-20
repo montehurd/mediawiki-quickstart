@@ -15,7 +15,7 @@ docker run -it --rm \
   -e OS_AUTH_TYPE=v3applicationcredential \
   -e OS_AUTH_URL=https://openstack.eqiad1.wikimediacloud.org:25000/v3 \
   -v "$(pwd)/main.tf:/workspace/main.tf" \
-  -v "$(pwd)/vps.cloudconfig.yml:/workspace/vps.cloudconfig.yml" \
+  -v "$(pwd)/cloudconfig.yml:/workspace/cloudconfig.yml" \
   -v "$(pwd)/generate_imports_file:/workspace/generate_imports_file" \
   -v "$(pwd)/.terraform.lock.hcl:/workspace/.terraform.lock.hcl:ro" \
   ghcr.io/montehurd/mediawiki-docker-images/tofu:latest

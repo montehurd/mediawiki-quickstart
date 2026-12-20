@@ -14,7 +14,7 @@ export OS_APPLICATION_CREDENTIAL_SECRET=...
 
 Once those vars are set, you can use the `./run` script to bring up a Tofu Docker environment synced with the mediawiki-quickstart project:
 ```bash
-cd ci.components.tofu
+cd tofu/components
 ./run
 ```
 
@@ -38,7 +38,7 @@ The versions and checksums of the Tofu plugins are locked in `.terraform.lock.hc
 
 To update a plugin, change its version in `main.tf` if needed, then delete the lock file and regenerate it outside `./run`. This needs no credentials:
 ```bash
-cd ci.components.tofu
+cd tofu/components
 rm .terraform.lock.hcl
 docker run --rm --platform linux/amd64 --entrypoint tofu -u "$(id -u):$(id -g)" -v "$(pwd):/w" -w /w ghcr.io/montehurd/mediawiki-docker-images/tofu:latest providers lock -platform=linux_amd64
 ```

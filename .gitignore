@@ -2,7 +2,6 @@
 /.mediawiki-delete-*/
 /common/docker-compose.components.yml
 /common/docker-compose.mediawiki.yml
-/.env
-/ci.components.tofu/.env
+.env
 /ci.components/results/
 /ci.components/vue/.vite/

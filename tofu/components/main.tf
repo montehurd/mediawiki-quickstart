@@ -21,7 +21,7 @@ resource "openstack_compute_instance_v2" "quickstart_ci_instance" {
     name = "VLAN/legacy"
   }
   # Use templatefile so we can pass the volume ID for stable disk identification
-  user_data = templatefile("${path.module}/vps.cloudconfig.yml", {
+  user_data = templatefile("${path.module}/cloudconfig.yml", {
     data_volume_id = openstack_blockstorage_volume_v3.quickstart_storage.id
   })
   lifecycle {
