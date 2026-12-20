@@ -1,0 +1,37 @@
+#!/bin/bash
+
+get_instance_id() {
+  local name="$1"
+  openstack server show "$name" -f value -c id 2>/dev/null
+}
+
+generate_file() {
+  local instance_id=$(get_instance_id "ci-runner")
+
+  >imports.tf
+
+  [[ -n "$instance_id" ]] && cat >>imports.tf <<IMPORTEOF
+import {
+  to = openstack_compute_instance_v2.quickstart_ci_runner
+  id = "$instance_id"
+}
+
+IMPORTEOF
+}
+
+generate_imports_file() {
+  generate_file
+  tofu plan
+  echo
+  echo "-----------------------"
+  echo "Generated 'imports.tf':"
+  echo -e "\033[32m$(cat imports.tf)\033[0m"
+  echo "-----------------------"
+  echo
+  echo "Run 'tofu plan' to preview, then 'tofu apply' to import"
+  echo -e "\033[33mAfter importing resources with 'tofu apply', manually remove the imports file via 'rm imports.tf'\033[0m"
+}
+
+if [[ "$0" == "${BASH_SOURCE[0]}" ]]; then
+  generate_imports_file "$@"
+fi

@@ -1,0 +1,105 @@
+#cloud-config
+
+apt:
+  sources:
+    docker.list:
+      source: deb [arch=amd64] https://download.docker.com/linux/debian trixie stable
+      keyid: 7EA0A9C3F273FCD8
+
+packages:
+  - docker-ce
+  - docker-ce-cli
+  - containerd.io
+  - docker-buildx-plugin
+  - docker-compose-plugin
+  - nftables
+  - curl
+
+runcmd:
+  # Refuse new connections from containers to the cloud metadata service and to
+  # other Cloud VPS instances (172.16.0.0/17). The table is separate from Docker's
+  # own rules, and the drop-in loads it before each Docker start
+  - |
+    cat > /etc/quickstart-container-egress.nft << 'NFTEOF'
+    destroy table inet quickstart_container_egress
+    table inet quickstart_container_egress {
+      chain forward {
+        type filter hook forward priority filter; policy accept;
+        ct state new ip daddr { 169.254.169.254, 172.16.0.0/17 } counter reject
+      }
+    }
+    NFTEOF
+    mkdir -p /etc/systemd/system/docker.service.d
+    cat > /etc/systemd/system/docker.service.d/container-egress.conf << 'DROPINEOF'
+    [Service]
+    ExecStartPre=-/usr/sbin/nft -f /etc/quickstart-container-egress.nft
+    DROPINEOF
+    systemctl daemon-reload
+    nft -f /etc/quickstart-container-egress.nft
+  # Match Docker's MTU to the host's. Cloud VPS uses less than Docker's default
+  # of 1500, which breaks large HTTPS downloads in containers. Also rotate
+  # container logs, which journald's SystemMaxUse cap below does not cover
+  - |
+    HOST_MTU=$(ip route | grep default | head -n1 | awk '{print $5}' | xargs -I {} ip link show {} | awk -F'mtu ' '{print $2}' | awk '{print $1}')
+    mkdir -p /etc/docker
+    cat > /etc/docker/daemon.json << DOCKEREOF
+    {
+      "mtu": $HOST_MTU,
+      "log-opts": { "max-size": "10m", "max-file": "3" }
+    }
+    DOCKEREOF
+    systemctl restart docker
+  # Install the runner from GitLab's package source, so the automatic upgrades
+  # below keep it current. Retried, as another apt run can hold the lock
+  - |
+    mkdir -p /etc/apt/keyrings
+    curl -fsSL https://packages.gitlab.com/runner/gitlab-runner/gpgkey -o /etc/apt/keyrings/gitlab-runner.asc
+    echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/gitlab-runner.asc] https://packages.gitlab.com/runner/gitlab-runner/debian/ trixie main" > /etc/apt/sources.list.d/gitlab-runner.list
+    for attempt in 1 2 3 4 5; do
+      apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y gitlab-runner && break
+      sleep 30
+    done
+  # Jobs run as the gitlab-runner user and drive Docker
+  - usermod -aG docker gitlab-runner
+  # The pipeline's cleanup job restarts Docker, the only thing the runner user
+  # may do with sudo. A file that fails the check is removed, as a broken one
+  # would stop sudo working for everyone
+  - |
+    echo 'gitlab-runner ALL=(root) NOPASSWD: /usr/bin/systemctl restart docker' > /etc/sudoers.d/gitlab-runner
+    chmod 0440 /etc/sudoers.d/gitlab-runner
+    visudo -cf /etc/sudoers.d/gitlab-runner || rm -f /etc/sudoers.d/gitlab-runner
+  # Without a token the runner stays unregistered until it is registered by hand
+  - |
+    RUNNER_TOKEN='${gitlab_runner_token}'
+    if [ -n "$RUNNER_TOKEN" ]; then
+      CI_SERVER_TOKEN="$RUNNER_TOKEN" gitlab-runner register --non-interactive --url https://gitlab.wikimedia.org --executor shell
+    else
+      echo "No runner token was given, so the GitLab runner is not registered"
+    fi
+  # Docker's and GitLab's packages come from their own sources, which the
+  # automatic upgrades only install from when they are listed
+  - |
+    cat > /etc/apt/apt.conf.d/52quickstart-upgrades << 'EOL'
+    Unattended-Upgrade::Origins-Pattern:: "origin=Docker";
+    Unattended-Upgrade::Origins-Pattern:: "origin=packages.gitlab.com/runner/gitlab-runner";
+    EOL
+  - |
+    mkdir -p /etc/systemd/journald.conf.d
+    cat > /etc/systemd/journald.conf.d/size-limit.conf << 'EOL'
+    [Journal]
+    SystemMaxUse=200M
+    SystemMaxFileSize=20M
+    EOL
+  - systemctl restart systemd-journald
+  - journalctl --vacuum-size=200M
+  - apt-get clean
+
+package_update: true
+package_upgrade: true
+
+# The upgrade above can install a kernel newer than the running one
+power_state:
+  mode: reboot
+  condition: test -f /var/run/reboot-required
+
+final_message: "The system is finally up, after $UPTIME seconds"

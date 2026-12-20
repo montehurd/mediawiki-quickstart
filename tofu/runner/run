@@ -1,0 +1,23 @@
+#!/bin/bash
+
+# The two secrets come from the caller's environment, so they are never stored
+# in a file here
+if [ -z "${OS_APPLICATION_CREDENTIAL_ID:-}" ] || [ -z "${OS_APPLICATION_CREDENTIAL_SECRET:-}" ]; then
+  echo "Error: export OS_APPLICATION_CREDENTIAL_ID and OS_APPLICATION_CREDENTIAL_SECRET in your shell first (see README.md)" >&2
+  exit 1
+fi
+
+# TF_VAR_gitlab_runner_token is passed through only when it is set
+docker run -it --rm \
+  --platform linux/amd64 \
+  -e OS_APPLICATION_CREDENTIAL_ID \
+  -e OS_APPLICATION_CREDENTIAL_SECRET \
+  -e TF_VAR_gitlab_runner_token \
+  -e PROJECT_NAME=mediawiki-quickstart \
+  -e OS_AUTH_TYPE=v3applicationcredential \
+  -e OS_AUTH_URL=https://openstack.eqiad1.wikimediacloud.org:25000/v3 \
+  -v "$(pwd)/main.tf:/workspace/main.tf" \
+  -v "$(pwd)/cloudconfig.yml:/workspace/cloudconfig.yml" \
+  -v "$(pwd)/generate_imports_file:/workspace/generate_imports_file" \
+  -v "$(pwd)/.terraform.lock.hcl:/workspace/.terraform.lock.hcl:ro" \
+  ghcr.io/montehurd/mediawiki-docker-images/tofu:latest
